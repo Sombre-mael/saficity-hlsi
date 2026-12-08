@@ -50,7 +50,7 @@ export default function ScrollCase({onActive}){
     window.scrollTo({top:window.scrollY+target.getBoundingClientRect().top-line+4,behavior:matchMedia(motionQuery).matches?'instant':'smooth'})
   }
   return <section className="field-story shell" ref={section} id="decouvrir" aria-labelledby="field-title">
-    <header className="field-intro"><p className="field-kicker"><span>01—04</span> Un cas illustratif à la Ruashi</p>
+    <header className="field-intro"><p className="field-kicker">Un cas illustratif à la Ruashi</p>
       <h2 id="field-title">Du dépôt signalé<br/>au <em>passage dégagé.</em></h2>
       <p>Suis Grâce, une habitante de Lubumbashi, et l’agent qui traite son dossier. Les photos et le signalement de ce récit sont fictifs.</p>
       <button type="button" className="field-start" onClick={()=>go(0)}>Suivre le dossier <ArrowDown size={17} aria-hidden="true"/></button>
@@ -82,7 +82,7 @@ export default function ScrollCase({onActive}){
         <div className="field-progress" aria-hidden="true"><i/></div>
       </figure>
       <ol className="field-chapters" ref={chapters}>
-        {scenes.map(({short,title,copy,detail,Icon},i)=><li tabIndex={-1} key={short} className="field-chapter">
+        {scenes.map(({short,title,copy,detail,Icon},i)=><li tabIndex={-1} key={short} className="field-chapter" data-current={index===i}>
           <p className="field-chapter-id"><Icon size={16} aria-hidden="true"/><span>{num(i)} / {short}</span></p>
           <img className="field-static" src={i===3?cleanImage:streetImage} alt={i===3?'Le passage dégagé devant le portail vert':'Des sacs de déchets près du portail vert'} width="1050" height="700" loading="lazy"/>
           <h3>{title}</h3><p>{copy}</p><p className="field-detail"><ArrowDownRight size={16} aria-hidden="true"/>{detail}</p>

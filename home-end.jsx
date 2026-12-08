@@ -1,5 +1,6 @@
 import React from 'react'
 import {ArrowRight,ArrowUp,Camera,ChevronDown,MapPinned,Search} from 'lucide-react'
+import citizenImage from './saficity-citoyenne.webp'
 import './home-end.css'
 
 const questions=[
@@ -10,7 +11,7 @@ const questions=[
 export function HomeEnd(){
   return <>
     <section className="safi-next shell" aria-labelledby="next-title">
-      <div className="safi-next-intro"><p className="field-kicker"><span>À TOI</span> Choisis la suite</p><h2 id="next-title">Tu veux faire quoi&nbsp;?</h2>
+      <div className="safi-next-intro"><img className="safi-next-image" src={citizenImage} alt="Une habitante observe une rue de Lubumbashi, téléphone à la main, dans une scène illustrative." width="1050" height="700" loading="lazy"/><p className="field-kicker">Choisis la suite</p><h2 id="next-title">Tu veux faire quoi&nbsp;?</h2>
         <p>Pas besoin de refaire le parcours. Va directement à l’action qui t’intéresse.</p><a href="?mode=demo#parcours" className="safi-next-demo">Essayer la démo complète <ArrowRight size={17} aria-hidden="true"/></a></div>
       <div className="safi-next-links">
         <a href="#signaler"><Camera aria-hidden="true"/><span><strong>Signaler un dépôt</strong><small>Tu as vu des déchets dans ta rue.</small></span><ArrowRight size={18} aria-hidden="true"/></a>
