@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="570" viewBox="0 0 720 570">
+<defs>
+ <pattern id="paper" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M1 0v5M4 0v5" stroke="#2c3a2c" opacity=".08" stroke-width=".5"/></pattern>
+ <pattern id="park" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9 9 0" stroke="#546d58" stroke-width=".65" opacity=".43"/></pattern>
+ <pattern id="block" width="13" height="14" patternUnits="userSpaceOnUse"><path d="M2 2h8v9H2z" fill="#86967c" opacity=".27"/></pattern>
+ <clipPath id="view"><path d="M0 0h720v570H0z"/></clipPath>
+</defs>
+<g clip-path="url(#view)">
+<path fill="#d9dece" d="M0 0h720v570H0z"/>
+<g fill="#c3ccb6"><path d="m0 0 220 3 47 96-76 114-113 2-78-30z"/><path d="m588 0 132 2v350l-91-14-34-86 49-61-68-72z"/><path d="m0 451 95-24 83 26 25 117H0z"/><path d="m483 558 33-71 94-63 110-4v150z"/></g>
+<path d="m0 0 220 3 47 96-76 114-113 2-78-30zM588 0l132 2v350l-91-14-34-86 49-61-68-72zM0 451l95-24 83 26 25 117H0zM483 558l33-71 94-63 110-4v150z" fill="url(#park)"/>
+<g transform="rotate(-16 365 293)">
+ <path fill="url(#block)" d="M117 98h165v277H117zM294 16h187v417H294zM483 119h132v253H483zM206 397h277v150H206z"/>
+ <g stroke="#f2f2e8" stroke-width="5" fill="none"><path d="M116 38v203l-36 62v123M156 73v346M195 40v522M235 41v540M274 64v514M313 8v563M352-10v602M391-5v587M430 14v547M469 10v506l-19 68M508 25v452l-20 48M549 47v405M589 80v298l18 74M626 97v244l43 66"/><path d="M85 82h523M79 119h545M86 155h560M69 191h592M72 226h623M42 261h702M48 295h714M23 330h694M66 363h648M36 399h696M101 435h575M145 471h519M173 507h462M199 542h414"/></g>
+ <g stroke="#f8f4e4" stroke-width="15" fill="none"><path d="M0 295h720M351-22v610M42 210l121 52 117 89 132 34 134-13 174 60M469 0v289l33 72 38 55 104 31"/></g>
+ <g stroke="#959d83" stroke-width="1" fill="none" stroke-dasharray="4 5"><path d="M0 295h720M351-22v610M42 210l121 52 117 89 132 34 134-13 174 60"/></g>
+</g>
+<path d="M-12 119c48 13 46 45 92 53s78 0 107 20 26 79 65 100 54 7 81 40 11 73 51 99 100 2 132 30 52 69 118 77 51 12 103 36" fill="none" stroke="#7eaaa0" opacity=".8" stroke-width="5"/>
+<path d="M42 498c104-9 136-116 213-149s93-23 134-62 101-45 161-18 73 21 155-5" fill="none" stroke="#506552" stroke-width="1.5" stroke-dasharray="2 6"/>
+<path d="M0 0h720v570H0z" fill="url(#paper)"/>
+<g fill="#375044" font-family="system-ui,sans-serif" font-weight="650" font-size="11" letter-spacing="3">
+<text x="118" y="146">KAMPEMBA</text><text x="522" y="165">RUASHI</text><text x="476" y="443">KATUBA</text><text x="103" y="405">KENYA</text><text x="264" y="247">CENTRE</text>
+</g>
+<g transform="translate(651 68)" stroke="#375044" fill="none" opacity=".8"><circle r="20"/><path d="m0-15 5 18-5-3-5 3zM0 7v7M-14 0h5m18 0h5"/><text x="-3" y="-27" fill="#375044" stroke="none" font-size="10" font-family="sans-serif">N</text></g>
+</g></svg>

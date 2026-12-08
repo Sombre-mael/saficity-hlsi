@@ -1,0 +1,71 @@
+:root{
+  --safi-night:#17291f;
+  --safi-mid:#21372a;
+  --safi-ivory:#fcf2df;
+  --safi-gold:#f4c586;
+  --safi-ease:cubic-bezier(.22,1,.36,1);
+}
+.safi-home-cinema{padding:clamp(19px,3vw,48px) 0 clamp(37px,5vw,80px)}
+.safi-cover{display:grid;grid-template-columns:minmax(0, .86fr) minmax(0, 1.14fr);position:relative;isolation:isolate;align-items:center;gap:clamp(18px,3vw,46px);min-height:clamp(445px,45vw,650px);padding:clamp(29px,5vw,77px) clamp(24px,4.7vw,72px);border-radius:clamp(15px,2.1vw,30px);background:radial-gradient(ellipse at 77% 15%,#395244 0,transparent 56%),var(--safi-night);color:var(--safi-ivory);overflow:hidden;box-shadow:0 24px 52px #1c342421}
+.safi-cover::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#fff6d70c 1px,transparent 1px),linear-gradient(#fff6d70c 1px,transparent 1px);background-size:46px 46px;mask-image:radial-gradient(ellipse at 75% 35%,#000,transparent 78%)}
+.safi-cover-copy{position:relative;z-index:2}
+.safi-kicker{display:flex;align-items:center;gap:10px;color:var(--safi-gold);font:700 .73rem/1.4 var(--mono);letter-spacing:.17em;text-transform:uppercase}
+.safi-kicker span{width:23px;height:1px;background:currentColor}
+.safi-cover h1{margin:.29em 0 .31em;color:var(--safi-ivory);font:700 clamp(3.1rem,6.25vw,6.05rem)/.9 var(--serif);letter-spacing:-.073em}
+.safi-cover h1>span{display:block;overflow:clip;overflow-clip-margin:3px;padding-bottom:.09em;margin-bottom:-.085em}
+.safi-cover h1>span>span{display:block}
+.safi-cover h1 em{color:var(--safi-gold);font-style:normal}
+.safi-cover-lead{color:#e0e2d0;font-size:clamp(1rem,1.35vw,1.17rem);line-height:1.58;max-width:31ch}
+.safi-cover-actions{display:flex;align-items:flex-start;flex-wrap:wrap;gap:10px 16px;margin-top:clamp(19px,3vw,35px)}
+.safi-cover-primary,.safi-cover-tour{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;font-weight:740;white-space:nowrap}
+.safi-cover-primary{padding:0 15px;border-radius:7px;background:var(--safi-gold);color:#17291f;box-shadow:0 5px 16px #111a1560;transition:background .2s,box-shadow .26s,transform .3s var(--safi-ease)}
+.safi-cover-primary:hover{background:#ffe0ab;box-shadow:0 8px 22px #101a1570;transform:translateY(-2px)}
+.safi-cover-primary:active{transform:translateY(1px)}
+.safi-cover-arrow{transition:transform .3s var(--safi-ease)}
+.safi-cover-primary:is(:hover,:focus-visible) .safi-cover-arrow{transform:translateX(3px)}
+.safi-cover-tour{color:#f7e8cd;font-size:.9rem;padding-inline:3px}
+.safi-cover-tour:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:5px}
+.safi-cover a:focus-visible{outline-color:#f4c586}
+.safi-cover-figure{margin:0;min-width:0}
+.safi-cover-matte{position:relative;padding:7px 7px 0;background:#202d25;border:1px solid #f9d9aa50;border-radius:13px;box-shadow:0 16px 45px #07130d70;overflow:hidden}
+.safi-cover-stage{position:relative;isolation:isolate;aspect-ratio:3/2;overflow:hidden;border-radius:7px}
+.safi-cover-stage>img,.safi-cover-trace{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.safi-cover-trace{pointer-events:none;color:var(--safi-gold);overflow:visible}
+.safi-rise-line{stroke:currentColor;stroke-width:3}
+.safi-target-frame{stroke:#fff1d4;stroke-width:4}
+.safi-target-pulse{stroke:currentColor;stroke-width:3;transform-origin:608px 509px;opacity:0}
+.safi-target-dot{fill:currentColor;stroke:#1a291f;stroke-width:3}
+.safi-cover figcaption{display:flex;align-items:center;gap:9px;padding:10px 7px 12px;color:var(--safi-gold)}
+.safi-cover figcaption strong,.safi-cover figcaption small{display:block}
+.safi-cover figcaption strong{font-size:.88rem;color:var(--safi-ivory)}
+.safi-cover figcaption small{font-size:.73rem;color:#d2d8c8}
+@media(max-width:950px) and (min-width:721px){.safi-cover{gap:20px}.safi-cover-actions{flex-direction:column;gap:3px}}
+@media(max-width:720px){
+  .safi-home-cinema{padding:13px 0 32px}
+  .safi-cover{width:calc(100% - 24px);grid-template-columns:minmax(0,1fr);gap:21px;padding:23px 16px 16px;min-height:0}
+  .safi-cover h1{font-size:clamp(2.65rem,11vw,4.5rem);margin:.27em 0 .33em}
+  .safi-cover-lead{font-size:.98rem;line-height:1.44}
+  .safi-cover-actions{gap:1px 12px;margin-top:13px}
+  .safi-cover-primary,.safi-cover-tour{min-height:44px}
+  .safi-cover-primary{font-size:.88rem;padding:0 10px;gap:7px}
+  .safi-cover-tour{font-size:.82rem}
+}
+@media(max-width:380px){.safi-cover-actions{flex-direction:column}.safi-cover-tour{min-height:39px}}
+@media(prefers-reduced-motion:no-preference){
+  .safi-cover h1>span>span{animation:safi-line-in .82s var(--safi-ease) both}
+  .safi-cover h1>span:nth-child(2)>span{animation-delay:.085s}
+  .safi-kicker,.safi-cover-lead,.safi-cover-actions{animation:safi-copy-in .65s var(--safi-ease) both}
+  .safi-cover-lead{animation-delay:.21s}.safi-cover-actions{animation-delay:.28s}
+  .safi-cover-stage>img{animation:safi-shot 1.35s var(--safi-ease) both}
+  .safi-cover-figure{animation:safi-matte-in .9s var(--safi-ease) both}
+  .safi-rise-line{stroke-dasharray:1;animation:safi-draw .67s .54s ease-out both}
+  .safi-target-frame,.safi-target-dot{animation:safi-copy-in .37s .93s ease-out both}
+  .safi-target-pulse{animation:safi-pin .94s 1.02s ease-out both}
+}
+@keyframes safi-line-in{from{transform:translateY(108%)}to{transform:translateY(0)}}
+@keyframes safi-copy-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes safi-matte-in{from{clip-path:inset(0 0 0 25% round 13px);opacity:0;transform:translateY(12px)}to{clip-path:inset(0 -55px -55px 0 round 13px);opacity:1;transform:translateY(0)}}
+@keyframes safi-shot{from{transform:scale(1.105);filter:saturate(.74)}to{transform:scale(1);filter:saturate(1)}}
+@keyframes safi-draw{from{stroke-dashoffset:1;opacity:.3}to{stroke-dashoffset:0;opacity:.84}}
+@keyframes safi-pin{from{transform:scale(.17);opacity:.95}to{transform:scale(1.25);opacity:0}}
+@media(prefers-reduced-motion:reduce){.safi-cover a,.safi-cover-arrow{transition:none}.safi-cover a:hover,.safi-cover a:hover .safi-cover-arrow{transform:none}}

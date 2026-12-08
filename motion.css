@@ -1,0 +1,60 @@
+/* Motion only: no content gate, timer, or status mutation. */
+:root{--motion-enter:cubic-bezier(.22,.75,.22,1);--motion-settle:cubic-bezier(.19,1,.3,1)}
+.atlas-capture{position:absolute;inset:0;overflow:hidden;isolation:isolate;opacity:0;transform:translate(0,0) scale(1);transform-origin:center;z-index:1;background:#162d23;border:2px solid #fff1d4;box-shadow:0 8px 25px #14282077;pointer-events:none;transition:opacity .25s ease,transform .62s var(--motion-settle)}
+.atlas-capture img{width:100%;height:100%;object-fit:cover;object-position:center 56%;display:block}
+.atlas-capture span{position:absolute;left:0;bottom:0;display:flex;align-items:center;gap:12px;background:#182c24;color:#ffe7c7;font:700 clamp(24px,3.2vw,36px)/1.25 var(--atlas-mono);letter-spacing:.035em;padding:9px 16px}
+.atlas-capture span svg{width:32px;height:32px}
+.atlas-screen[data-stage="1"] .atlas-capture{opacity:1;transform:translate(27%,-16%) scale(.32)}
+.atlas-screen[data-stage="2"] .atlas-capture{opacity:0;transform:translate(27%,-16%) scale(.28);transition:opacity .18s ease,transform .28s var(--motion-enter)}
+.atlas-capture-link{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .3s ease}
+.atlas-capture-link svg{width:100%;height:100%}
+.atlas-capture-link path{fill:none;stroke:#a4442a;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--atlas-link,0))}
+.atlas-screen[data-stage="1"] .atlas-capture-link{opacity:1}
+.atlas-screen-place{z-index:2}
+.atlas-frame>img{animation:motion-cover-image .76s var(--motion-settle) both}
+.atlas-cover-copy>h1{animation:motion-cover-copy .49s var(--motion-enter) both}
+.atlas-cover-target{animation:motion-cover-focus .55s var(--motion-settle) both}
+@keyframes motion-cover-image{from{opacity:.8;transform:scale(1.06)}to{opacity:1;transform:none}}
+@keyframes motion-cover-copy{from{opacity:.76;translate:0 8px}to{opacity:1;translate:0 0}}
+@keyframes motion-cover-focus{from{opacity:0;scale:1.2}to{opacity:1;scale:1}}
+.motion-route:not([data-route=accueil])>section>.page-top{animation:motion-route-in .32s var(--motion-enter) both}
+@keyframes motion-route-in{from{opacity:.75;translate:0 8px}to{opacity:1;translate:0 0}}
+.report-progress-line{height:2px;background:#d6dace;margin-top:8px}
+.report-progress-line i{display:block;width:100%;height:100%;transform-origin:left center;transform:scaleX(var(--report-progress,0));background:#547453;transition:transform .37s var(--motion-settle)}
+.report-progress button{transition:background .2s,border-color .2s,color .2s}
+.report-progress .step-ready svg{animation:motion-check .3s var(--motion-settle) both}
+@keyframes motion-check{from{scale:.7;opacity:.43}to{scale:1;opacity:1}}
+.photo-review{position:relative;isolation:isolate}
+.photo-review::after{content:'';position:absolute;inset:0 0 auto;height:2px;background:#ffebc6;box-shadow:0 2px 11px #f4c080a6;pointer-events:none;animation:motion-photo-scan .37s var(--motion-enter) both}
+.photo-review>img{animation:motion-photo-in .42s var(--motion-settle) both}
+@keyframes motion-photo-scan{from{inset-block-start:0;opacity:.8}to{inset-block-start:86%;opacity:0}}
+@keyframes motion-photo-in{from{opacity:.6;scale:1.035}to{opacity:1;scale:1}}
+.report-receipt{position:relative;animation:motion-receipt .46s var(--motion-settle) both}
+.report-receipt .receipt-flag>svg{animation:motion-stamp .5s var(--motion-settle) both}
+.report-receipt .dossier-visual-image>img{animation:motion-photo-in .46s var(--motion-settle) both}
+.receipt-reference{transition:background .25s,border-color .25s}.receipt-reference[data-copied="true"]{background:#deeade;border-color:#709780}
+@keyframes motion-receipt{from{opacity:.7;translate:0 11px;clip-path:inset(0 0 8% 0)}to{opacity:1;translate:0 0;clip-path:inset(0)}}
+@keyframes motion-stamp{0%{scale:1.38;opacity:.45}58%{scale:.92;opacity:1}100%{scale:1;opacity:1}}
+.status-track li{position:relative;border-top-color:#c2c6b5}
+.status-track li:is(.current,.completed){border-top-color:#c2c6b5}
+.status-track li:is(.current,.completed)::before{content:'';position:absolute;top:-2px;left:0;right:0;height:2px;background:#557860;transform-origin:left center;animation:motion-status-line .34s var(--motion-enter) both}
+.status-track li.current::before{background:var(--rust)}
+.status-track li:nth-child(2)::before{animation-delay:55ms}.status-track li:nth-child(3)::before{animation-delay:100ms}.status-track li:nth-child(4)::before{animation-delay:145ms}
+.status-track li.current>span{animation:motion-check .41s var(--motion-settle) both}
+@keyframes motion-status-line{from{scale:0 1}to{scale:1}}
+.outcome-images[data-source="control"] .outcome-front{transition:clip-path .38s var(--motion-settle)}
+.outcome-images[data-source="control"] .outcome-divider{transition:left .38s var(--motion-settle)}
+.outcome-images[data-hint="true"] .outcome-divider>span{animation:motion-hint .71s var(--motion-enter) both}
+@keyframes motion-hint{0%,100%{scale:1}42%{scale:1.22;box-shadow:0 0 0 8px #fff8e838,0 2px 14px #22342d6a}}
+.map-detail-content,.agent-inspector{animation:motion-detail .28s var(--motion-enter) both}
+@keyframes motion-detail{from{opacity:.68;translate:0 7px}to{opacity:1;translate:0 0}}
+.safi-marker span{transition:box-shadow .25s var(--motion-enter),scale .25s var(--motion-settle)}
+.safi-marker.is-selected span{scale:1.23;box-shadow:0 0 0 2px #fff5dc,0 0 0 8px #294a3754}
+.agent-list button,.agent-queues button{transition:border-color .22s,background-color .22s}
+.agent-dossier-head .badge,.agent-save-notice{animation:motion-detail .29s var(--motion-enter) both}
+@media(max-width:750px){.atlas-capture span{font-size:26px}.atlas-capture span svg{width:28px;height:28px}}
+@media(prefers-reduced-motion:reduce){
+ .atlas-frame>img,.atlas-cover-copy>h1,.atlas-cover-target,.motion-route:not([data-route=accueil])>section>.page-top,.photo-review::after,.photo-review>img,.report-receipt,.receipt-flag>svg,.report-receipt .dossier-visual-image>img,.report-progress .step-ready svg,.status-track li:is(.current,.completed)::before,.status-track li.current>span,.outcome-images[data-hint="true"] .outcome-divider>span,.map-detail-content,.agent-inspector,.agent-dossier-head .badge,.agent-save-notice{animation:none!important}
+ .photo-review::after{display:none}
+ .atlas-capture,.atlas-capture-link,.outcome-front,.outcome-divider,.report-progress-line i,.safi-marker span{transition:none!important}
+}
