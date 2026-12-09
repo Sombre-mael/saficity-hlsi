@@ -31,7 +31,7 @@ export function SiteFooter({Logo,page,demoMode}){
       <div className="safi-footer-main">
         <div className="safi-footer-id"><Logo/><p>Signaler un dépôt de déchets, suivre son traitement et voir le résultat à Lubumbashi.</p></div>
         <nav aria-label="Actions dans le pied de page"><h2>Agir</h2><a href="#signaler">Signaler un dépôt</a><a href="#suivi">Suivre un signalement</a><a href="#carte">Voir la carte</a></nav>
-        <nav aria-label="Informations dans le pied de page"><h2>Comprendre</h2><a href="#decouvrir">Découvrir le parcours</a><a href="#aide">Aide et questions</a><a href="#gestion" aria-current={page==='gestion'?'page':undefined}>{demoMode?'Espace agent (démo)':'Espace agent'}</a></nav>
+        <nav aria-label="Informations dans le pied de page"><h2>Comprendre</h2><a href="#decouvrir">Découvrir le parcours</a><a href="#aide">Aide et questions</a><a href="#gestion" aria-current={page==='gestion'?'page':undefined}>{demoMode?'Espace agent (démo)':'Espace agent'}</a><a href="#agence" aria-current={page==='agence'?'page':undefined}>{demoMode?'Espace agence (démo)':'Espace agence'}</a></nav>
       </div>
       <div className="safi-footer-base"><p>Lubumbashi, RDC <span aria-hidden="true">·</span> {demoMode?'Démonstration, aucun envoi à la ville':'Projet SafiCity'}</p><a href="#accueil" onClick={event=>{if(location.hash==='#accueil'){event.preventDefault();document.querySelector('#content')?.focus({preventScroll:true});window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}}}>Retour à l’accueil <ArrowUp size={16} aria-hidden="true"/></a></div>
     </div>

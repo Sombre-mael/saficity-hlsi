@@ -12,6 +12,7 @@ import streetImage from './saficity-depot-illustration.webp'
 import {coordinates,changeReport,center,demo,locationDraft,locationKey,nearbyReport} from './model'
 import Agent from './agent'
 import LiveAgent from './live-agent'
+import Agency from './agency'
 import {createApi,isUuid} from './api'
 import LocationPicker from './location-picker'
 import {formats,hasPoint,maxPhotoBytes,photoFrom} from './report-evidence'
@@ -20,16 +21,17 @@ import '@fontsource-variable/space-grotesk/wght.css'
 import '@fontsource-variable/dm-sans/wght.css'
 import './redesign.css'
 import './approved-preview.css'
+import './operations.css'
 
 const Tour=lazy(()=>import('./tour'))
 const KEY='saficity-prototype-v1'
 const demoMode=new URLSearchParams(location.search).get('mode')==='demo'
 const api=createApi(import.meta.env.VITE_SAFICITY_API_URL,{serverManagedResolve:import.meta.env.VITE_SAFICITY_RESOLVE_SERVER_MANAGED==='true',evidenceV3:import.meta.env.VITE_SAFICITY_EVIDENCE_V3==='true'})
-const pages=['accueil','signaler','carte','suivi','gestion','parcours']
+const pages=['accueil','signaler','carte','suivi','gestion','agence','parcours']
 const homeAnchors=['#decouvrir','#aide']
 const demoAnchors=['#sur-la-carte','#qui-fait-quoi']
 const primaryNavigation=[['accueil','Accueil',House],['decouvrir','Découvrir',Compass],['carte','Carte',Map],['suivi','Suivre',Search],['signaler','Signaler',Camera]]
-const routeOrder=['accueil','carte','suivi','signaler','gestion','parcours']
+const routeOrder=['accueil','carte','suivi','signaler','gestion','agence','parcours']
 const focusRoute=(hash,samePage)=>{
   document.getElementById('content')?.focus({preventScroll:true})
   const anchor=(demoAnchors.includes(hash)||homeAnchors.includes(hash))?document.getElementById(hash.slice(1)):null
@@ -67,6 +69,7 @@ function Navigation({page,activePage}){
         <nav id="safi-navigation" className="safi-navigation" data-open={expanded} data-rail={rail>=0&&rail<4} style={{'--safi-current':Math.max(0,rail)}} aria-label="Navigation principale">
           {primaryNavigation.map(([key,label,Icon],index)=><a key={key} style={{'--menu-index':index}} href={'#'+key} className={key==='signaler'?'safi-nav-action':undefined} aria-current={activePage===key?(key==='decouvrir'?'location':'page'):undefined} onClick={event=>{setExpanded(false);if(location.hash==='#'+key){event.preventDefault();focusRoute(location.hash,true);if(expanded)toggle.current?.focus()}}}><Icon size={17} aria-hidden="true"/>{label}</a>)}
           <a style={{'--menu-index':5}} className="safi-mobile-agent" href="#gestion" aria-current={page==='gestion'?'page':undefined} onClick={()=>setExpanded(false)}><Shield size={17} aria-hidden="true"/>Espace agent</a>
+          <a style={{'--menu-index':6}} className="safi-mobile-agent" href="#agence" aria-current={page==='agence'?'page':undefined} onClick={()=>setExpanded(false)}><MapPin size={17} aria-hidden="true"/>Espace agence</a>
         </nav>
         <a className="safi-desktop-action" href="#signaler" aria-current={page==='signaler'?'page':undefined} onClick={event=>{if(location.hash==='#signaler'){event.preventDefault();focusRoute('#signaler',true)}}}>Signaler un dépôt <ArrowRight size={18} aria-hidden="true"/></a>
       </div>
@@ -321,7 +324,7 @@ function App(){
   return <><a className="skip" href="#content" onClick={e=>{e.preventDefault();document.getElementById('content')?.focus()}}>Aller au contenu</a>
   <Navigation page={page} activePage={page==='accueil'&&inScene?'decouvrir':page==='parcours'?'decouvrir':page}/>
   {(demoMode||!api.configured)&&<div className="app-note"><div className="shell"><i aria-hidden="true"/>{demoMode?'Mode démo : rien n’est envoyé à la ville.':<>Service indisponible. <a href="?mode=demo">Essayer en mode démo</a></>}</div></div>}
-  <main id="content" tabIndex={-1}><div key={page} className="motion-route" data-route={page}>{page==='accueil'?<Home onScene={setInScene}/>:page==='parcours'?<Suspense fallback={<p className="shell tour-loading" role="status">Chargement de la démonstration…</p>}><Tour hash={hash}/></Suspense>:page==='signaler'?<ReportForm reports={demoMode?reports:[]} live={!demoMode} available={demoMode||api.configured} save={demoMode?r=>persist([r,...reports]):r=>api.publish(r)}/>:page==='carte'?<MapView reports={demoMode?reports:remoteMap.items} live={!demoMode} fetchState={remoteMap} onRefresh={()=>setMapRequest(n=>n+1)}/>:page==='suivi'?<Follow reports={reports} live={!demoMode} initialId={hash.split('/')[1]??''}/>:demoMode?<Agent Badge={Badge} reports={reports} patch={(id,data)=>persist(changeReport(reports,id,data))}/>:<LiveAgent api={api} Badge={Badge}/>}</div></main>
+  <main id="content" tabIndex={-1}><div key={page} className="motion-route" data-route={page}>{page==='accueil'?<Home onScene={setInScene}/>:page==='parcours'?<Suspense fallback={<p className="shell tour-loading" role="status">Chargement de la démonstration…</p>}><Tour hash={hash}/></Suspense>:page==='signaler'?<ReportForm reports={demoMode?reports:[]} live={!demoMode} available={demoMode||api.configured} save={demoMode?r=>persist([r,...reports]):r=>api.publish(r)}/>:page==='carte'?<MapView reports={demoMode?reports:remoteMap.items} live={!demoMode} fetchState={remoteMap} onRefresh={()=>setMapRequest(n=>n+1)}/>:page==='suivi'?<Follow reports={reports} live={!demoMode} initialId={hash.split('/')[1]??''}/>:page==='agence'?<Agency reports={demoMode?reports:[]} patch={(id,data)=>persist(changeReport(reports,id,data))} live={!demoMode}/>:demoMode?<Agent Badge={Badge} reports={reports} patch={(id,data)=>persist(changeReport(reports,id,data))}/>:<LiveAgent api={api} Badge={Badge}/>}</div></main>
   <SiteFooter Logo={Logo} page={page} demoMode={demoMode}/></>
 }
 createRoot(document.getElementById('root')).render(<App/>)

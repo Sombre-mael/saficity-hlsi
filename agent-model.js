@@ -38,10 +38,12 @@ export function agentUpdate(report,form,kind,to,iso=new Date().toISOString()){
     const d=decisions[report.status]?.find(x=>x.to===to)
     if(!d)return {error:'Cette transition n’est pas disponible.'}
     if(to==='Validé'&&!hasPoint(report))return {error:'Place le dépôt sur la carte avant de le valider.'}
-    if(to==='Résolu'&&(!photoData(form.afterPhoto)||form.afterPhoto===report.photo))return {error:'Ajoute une photo après intervention différente de la photo de départ.'}
+    if(to==='En cours'&&!report.agencyId)return {error:'Affecte une agence avant de démarrer l’intervention.'}
+    if(to==='Résolu'&&report.agencyStatus!=='À contrôler')return {error:'Attends la preuve de collecte de l’agence avant de clôturer.'}
+    if(to==='Résolu'&&(!photoData(report.agencyAfterPhoto)||report.agencyAfterPhoto===report.photo))return {error:'La preuve de collecte doit contenir une photo différente de la photo de départ.'}
     if(d.note&&note.length<5)return {error:to==='Résolu'?'Ajoute une courte note décrivant l’intervention avant de clôturer.':'Ajoute le motif avant de rejeter ce signalement.'}
     if(to==='Validé'&&category==='À qualifier')return {error:'Choisis une catégorie avant de valider le dépôt.'}
     title=report.status+' → '+to
   }else if(kind!=='save'||(!qualification&&!note))return {error:'Aucune modification ni note à enregistrer.'}
-  return {patch:{...(kind==='move'&&to==='Résolu'?{afterPhoto:form.afterPhoto}:{}),category,priority,status:kind==='move'?to:report.status,agentEvents:[{title,note,qualification,at:iso},...(report.agentEvents??[])]}}
+  return {patch:{...(kind==='move'&&to==='Résolu'?{afterPhoto:report.agencyAfterPhoto,agencyStatus:'Terminée'}:{}),category,priority,status:kind==='move'?to:report.status,agentEvents:[{title,note,qualification,at:iso},...(report.agentEvents??[])]}}
 }

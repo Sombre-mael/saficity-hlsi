@@ -2,9 +2,9 @@ export const statuses=['En attente','Validé','En cours','Résolu','Rejeté']
 export const categories=['À qualifier','Plastiques','Déchets ménagers','Gravats','Autres']
 export const center=[-11.6642,27.4826]
 export const demo=[
-  {id:'SC-DEMO1',landmark:'Ruashi, près du marché',description:'Déchets ménagers au bord de la voie.',category:'Déchets ménagers',status:'En cours',lat:-11.658,lng:27.485},
+  {id:'SC-DEMO1',landmark:'Ruashi, près du marché',description:'Déchets ménagers au bord de la voie.',category:'Déchets ménagers',status:'En cours',lat:-11.658,lng:27.485,agencyId:'ruashi',agencyStatus:'En intervention'},
   {id:'SC-DEMO2',description:'Dépôt de bouteilles et sachets.',category:'Plastiques',status:'En attente',lat:-11.668,lng:27.475},
-  {id:'SC-DEMO3',landmark:'Ruashi, près du marché',description:'Sacs et bouteilles retirés le long du mur.',category:'Déchets ménagers',status:'Résolu',lat:-11.668,lng:27.496}
+  {id:'SC-DEMO3',landmark:'Ruashi, près du marché',description:'Sacs et bouteilles retirés le long du mur.',category:'Déchets ménagers',status:'Résolu',lat:-11.668,lng:27.496,agencyId:'ruashi',agencyStatus:'Terminée'}
 ].map(r=>({...r,date:'2026-12-07',sample:true}))
 export function coordinates(a,b){
   if(!String(a).trim()||!String(b).trim()) return null

@@ -15,10 +15,13 @@ pnpm build
 - Signalement : photo, description, GPS ou point sur la carte ; coordonnées manuelles en secours. Un repère de quartier peut compléter la description.
 - Suivi : référence affichée à la fin et réutilisable dans le même navigateur (un exemple : `SC-DEMO1`).
 - Carte : uniquement les signalements validés, en cours ou résolus ; liste disponible même si les tuiles OpenStreetMap ne chargent pas.
-- Espace agent (lien en pied de page) : simulation locale des statuts ; ce n’est pas un espace authentifié.
+- Espace agent (lien en pied de page) : qualification des dépôts, affectation fictive à une agence, suivi de la preuve et clôture locale après contrôle. Ce parcours de démonstration n’est pas authentifié.
+- Espace agence : file de missions attribuées à l’agence fictive choisie, démarrage de la collecte, photo et note de terrain, puis retour à l’agent pour contrôle. Le mode connecté annonce clairement que les comptes et les affectations réels ne sont pas encore disponibles.
 - Le plan éditorial SVG est une illustration, pas une source de données géographiques. La section d’explication anime ce plan selon le défilement et respecte la préférence de réduction des animations.
 
 Le prototype stocke la démo dans le navigateur ; il ne contacte ni la ville, ni Neon, ni Halisi. Au raccordement, les routes FastAPI deviennent la source des signalements. Le repère facultatif peut être joint à la description si le contrat multipart ne change pas. La visibilité et la clôture vérifiée doivent être contrôlées côté serveur.
+
+Le parcours Agent → Agence → Agent est décrit dans [OPERATIONS.md](OPERATIONS.md). Halisi n’est pas connecté ; aucun contrôle biométrique n’est simulé comme une vérification réelle.
 
 ## Parcours visuel V3
 
