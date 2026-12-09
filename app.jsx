@@ -19,6 +19,7 @@ import {DossierVisual,DuplicateCard,FEATURED_ID,LocationReview,OutcomeComparison
 import '@fontsource-variable/space-grotesk/wght.css'
 import '@fontsource-variable/dm-sans/wght.css'
 import './redesign.css'
+import './approved-preview.css'
 
 const Tour=lazy(()=>import('./tour'))
 const KEY='saficity-prototype-v1'
@@ -62,10 +63,13 @@ function Navigation({page,activePage}){
     <div className="shell head-inner">
       <div onClick={()=>setExpanded(false)}><Logo/></div>
       <button type="button" ref={toggle} className="safi-menu-toggle" aria-expanded={expanded} aria-controls="safi-navigation" onClick={()=>setExpanded(!expanded)}>{expanded?<X size={20} aria-hidden="true"/>:<Menu size={20} aria-hidden="true"/>} Menu</button>
-      <nav id="safi-navigation" className="safi-navigation" data-open={expanded} data-rail={rail>=0&&rail<4} style={{'--safi-current':Math.max(0,rail)}} aria-label="Navigation principale">
-        {primaryNavigation.map(([key,label,Icon],index)=><a key={key} style={{'--menu-index':index}} href={'#'+key} className={key==='signaler'?'safi-nav-action':undefined} aria-current={activePage===key?(key==='decouvrir'?'location':'page'):undefined} onClick={event=>{setExpanded(false);if(location.hash==='#'+key){event.preventDefault();focusRoute(location.hash,true);if(expanded)toggle.current?.focus()}}}><Icon size={17} aria-hidden="true"/>{label}</a>)}
-        <a style={{'--menu-index':5}} className="safi-mobile-agent" href="#gestion" aria-current={page==='gestion'?'page':undefined} onClick={()=>setExpanded(false)}><Shield size={17} aria-hidden="true"/>Espace agent</a>
-      </nav>
+      <div className="safi-head-actions">
+        <nav id="safi-navigation" className="safi-navigation" data-open={expanded} data-rail={rail>=0&&rail<4} style={{'--safi-current':Math.max(0,rail)}} aria-label="Navigation principale">
+          {primaryNavigation.map(([key,label,Icon],index)=><a key={key} style={{'--menu-index':index}} href={'#'+key} className={key==='signaler'?'safi-nav-action':undefined} aria-current={activePage===key?(key==='decouvrir'?'location':'page'):undefined} onClick={event=>{setExpanded(false);if(location.hash==='#'+key){event.preventDefault();focusRoute(location.hash,true);if(expanded)toggle.current?.focus()}}}><Icon size={17} aria-hidden="true"/>{label}</a>)}
+          <a style={{'--menu-index':5}} className="safi-mobile-agent" href="#gestion" aria-current={page==='gestion'?'page':undefined} onClick={()=>setExpanded(false)}><Shield size={17} aria-hidden="true"/>Espace agent</a>
+        </nav>
+        <a className="safi-desktop-action" href="#signaler" aria-current={page==='signaler'?'page':undefined} onClick={event=>{if(location.hash==='#signaler'){event.preventDefault();focusRoute('#signaler',true)}}}>Signaler un dépôt <ArrowRight size={18} aria-hidden="true"/></a>
+      </div>
     </div>
   </header>
 }
@@ -218,11 +222,11 @@ function Follow({reports,initialId,live=false}){
   </section>
 }
 function MapView({reports,live=false,fetchState,onRefresh}){
-  const [filter,setFilter]=useState('Tous'),[chosen,setChosen]=useState(null),[tiles,setTiles]=useState('loading'),node=useRef(null),map=useRef(null),layer=useRef(null),markers=useRef(new globalThis.Map())
+  const [filter,setFilter]=useState('Tous'),[chosen,setChosen]=useState(null),[view,setView]=useState('carte'),[tiles,setTiles]=useState('loading'),node=useRef(null),map=useRef(null),layer=useRef(null),markers=useRef(new globalThis.Map())
   const shown=reports.filter(r=>publicStatuses.includes(r.status)&&hasPoint(r)&&(filter==='Tous'||r.status===filter))
   useEffect(()=>{
     if(!node.current)return
-    const inst=L.map(node.current,{scrollWheelZoom:false}).setView(center,13);map.current=inst
+    const inst=L.map(node.current,{scrollWheelZoom:false}).setView(center,13);inst.zoomControl.setPosition('topright');map.current=inst
     const base=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'})
     base.on('tileload',()=>setTiles('ready'));base.on('tileerror',()=>setTiles(v=>v==='ready'?v:'unavailable'));base.addTo(inst)
     layer.current=L.layerGroup().addTo(inst);const timer=setTimeout(()=>setTiles(v=>v==='loading'?'unavailable':v),5500)
@@ -241,8 +245,47 @@ function MapView({reports,live=false,fetchState,onRefresh}){
   useEffect(()=>{
     for(const [id,marker] of markers.current){marker.getElement()?.classList.toggle('is-selected',id===chosen);marker.setZIndexOffset(id===chosen?400:0)}
   },[chosen,filter,reports])
+  useEffect(()=>{if(view==='carte')requestAnimationFrame(()=>map.current?.invalidateSize())},[view])
   const selected=shown.find(r=>r.id===chosen)
-  return <section className="shell inner-page"><Top index="Carte citoyenne" title="Les dépôts sur la carte" copy={live?'Les dépôts apparaissent après validation par un agent.':'Seuls les dépôts validés apparaissent ici. Les points de départ sont des exemples fictifs.'}/>{live&&<div className="map-source"><p role="status">{fetchState.pending?'Chargement des signalements…':fetchState.error||'Signalements publiés par les agents.'}</p><button type="button" className="text-button" disabled={fetchState.pending} onClick={onRefresh}>Actualiser la carte</button></div>}<div className="filters" aria-label="Filtrer par statut">{['Tous',...publicStatuses].map(f=><button key={f} className={filter===f?'active':''} onClick={()=>{setFilter(f);setChosen(null)}} aria-pressed={f===filter}>{f}</button>)}</div><div className="map-layout"><div className="map-wrap"><div ref={node} className="map" aria-label="Carte interactive des signalements"/>{tiles==='unavailable'&&<p className="map-note">Fond de carte indisponible. Les points et la liste restent utilisables.</p>}</div><aside className="panel map-list" data-detail={Boolean(selected)}><h2>{selected?'Détail du dépôt':'Signalements visibles'}</h2>{selected?<div className="map-detail-content" key={selected.id}><button className="text-button" onClick={()=>setChosen(null)}>← Retour à la liste</button><p><Badge value={selected.status}/></p>{selected.photo&&<img className="report-photo" src={selected.photo} alt="Photo du dépôt signalé"/>}<p>{selected.description}</p>{selected.landmark&&<p className="micro">{selected.landmark}</p>}<small>{selected.id} · {selected.date}{selected.sample?' · Exemple fictif':''}</small></div>:shown.length?shown.map(r=><button className="map-row" key={r.id} onClick={()=>{setChosen(r.id);if(Number.isFinite(r.lat)&&Number.isFinite(r.lng))map.current?.setView([r.lat,r.lng],15,{animate:!matchMedia('(prefers-reduced-motion: reduce)').matches})}}><div><strong>{r.description}</strong><small>{r.id} {r.sample?'· Exemple':''}</small><Badge value={r.status}/></div><ChevronRight size={17}/></button>):<p>{live&&fetchState.error?'Liste indisponible.':live&&fetchState.pending?'Chargement…':'Aucun signalement pour ce filtre.'}</p>}</aside></div></section>
+  const spotlight=selected||shown[0]
+  const count=shown.length+' signalement'+(shown.length>1?'s':'')+' visible'+(shown.length>1?'s':'')
+  return <section className="shell inner-page safi-map-page">
+    <div className="safi-map-heading">
+      <Top index="Carte citoyenne" title="Les dépôts sur la carte" copy={live?'Les dépôts apparaissent après validation par un agent.':'Seuls les dépôts validés apparaissent ici. Les points de départ sont des exemples fictifs.'}/>
+      <p className="safi-map-meta">Lubumbashi, RDC<br/>{live?count:'Points affichés · exemples fictifs'}</p>
+    </div>
+    {live&&<div className="map-source"><p role="status">{fetchState.pending?'Chargement des signalements…':fetchState.error||'Signalements publiés par les agents.'}</p><button type="button" className="text-button" disabled={fetchState.pending} onClick={onRefresh}>Actualiser la carte</button></div>}
+    <div className="safi-map-toolbar">
+      <div className="filters" aria-label="Filtrer par statut">{['Tous',...publicStatuses].map(f=><button type="button" key={f} className={filter===f?'active':''} onClick={()=>{setFilter(f);setChosen(null)}} aria-pressed={f===filter}>{f}</button>)}</div>
+      <div className="safi-map-switch" role="group" aria-label="Affichage des signalements">
+        <button type="button" aria-pressed={view==='carte'} onClick={()=>setView('carte')}>Carte</button>
+        <button type="button" aria-pressed={view==='liste'} onClick={()=>setView('liste')}>Liste</button>
+      </div>
+    </div>
+    <div className="map-layout" data-view={view}>
+      <div className="map-wrap">
+        <div ref={node} className="map" aria-label="Carte interactive des signalements"/>
+        <p className="safi-map-count" aria-live="polite"><i aria-hidden="true"/>{count}</p>
+        {spotlight&&<button type="button" className="safi-map-preview" onClick={()=>setChosen(spotlight.id)} aria-label={'Ouvrir le dossier '+spotlight.id}>
+          {(spotlight.photo||spotlight.sample&&spotlight.status!=='Résolu')&&<img src={spotlight.photo||streetImage} alt={spotlight.photo?'Photo du dépôt signalé':'Scène illustrative de la Ruashi'}/>}
+          <span className="safi-map-preview-copy"><small>{spotlight.sample?'EXEMPLE · ':''}{spotlight.status}</small><strong>{spotlight.landmark||spotlight.description}</strong><span>{spotlight.id} · Ouvrir le dossier</span></span>
+        </button>}
+        {tiles==='unavailable'&&<p className="map-note">Fond de carte indisponible. Les points et la liste restent utilisables.</p>}
+      </div>
+      <aside className="panel map-list" data-detail={Boolean(selected)}>
+        <div className="safi-map-list-head"><p className="safi-map-list-kicker">Sur la carte</p><h2>{selected?'Détail du dépôt':'Signalements visibles'}</h2><p>{count}{!live&&shown.length?' · exemples fictifs':''}</p></div>
+        {selected?<div className="map-detail-content" key={selected.id}>
+          <button type="button" className="text-button" onClick={()=>setChosen(null)}>← Retour à la liste</button>
+          <p><Badge value={selected.status}/></p>
+          {selected.photo&&<img className="report-photo" src={selected.photo} alt="Photo du dépôt signalé"/>}
+          <p>{selected.description}</p>{selected.landmark&&<p className="micro">{selected.landmark}</p>}
+          <small>{selected.id} · {selected.date}{selected.sample?' · Exemple fictif':''}</small>
+        </div>:shown.length?shown.map(r=><button type="button" className="map-row" key={r.id} onClick={()=>{setChosen(r.id);if(Number.isFinite(r.lat)&&Number.isFinite(r.lng))map.current?.setView([r.lat,r.lng],15,{animate:!matchMedia('(prefers-reduced-motion: reduce)').matches})}}>
+          <div><strong>{r.landmark||r.description}</strong><small>{r.landmark&&<>{r.description} · </>}{r.id} {r.sample?'· Exemple fictif':''}</small><Badge value={r.status}/></div><ChevronRight size={17} aria-hidden="true"/>
+        </button>):<p className="safi-map-empty">{live&&fetchState.error?'Liste indisponible.':live&&fetchState.pending?'Chargement…':'Aucun signalement pour ce filtre.'}</p>}
+      </aside>
+    </div>
+  </section>
 }
 function readReports(){try{const a=JSON.parse(localStorage.getItem(KEY));return Array.isArray(a)?a.map(r=>r.sample?{...demo.find(d=>d.id===r.id),...r}:r):demo}catch{return demo}}
 function getRoute(){const h=location.hash.slice(1).split('/')[0];return demoAnchors.includes(location.hash)?'parcours':pages.includes(h)?h:'accueil'}

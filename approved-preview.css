@@ -1,0 +1,189 @@
+/* Approved visual preview: keep the light home and make navigation and map clearer. */
+.safi-header{
+  background:#f5f8f4;
+  border-bottom:1px solid #d3ded7;
+  box-shadow:none;
+  backdrop-filter:none;
+}
+.safi-header .head-inner{min-height:88px;gap:28px}
+.safi-header .brand-mark{width:38px;height:38px}
+.safi-head-actions{display:flex;align-items:center;gap:34px;margin-left:auto}
+.safi-header .safi-navigation{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  padding:5px;
+  background:#e8eee9;
+  border:1px solid #d8e3da;
+  border-radius:80px;
+}
+.safi-header .safi-navigation::before{display:none}
+.safi-header .safi-navigation a:not(.safi-nav-action):not(.safi-mobile-agent){
+  min-height:42px;
+  padding:0 18px;
+  border-radius:80px;
+  color:#3d5255;
+  font-size:.88rem;
+  font-weight:750;
+  transition:background .24s var(--safi-ease),color .24s var(--safi-ease),transform .24s var(--safi-ease);
+}
+.safi-header .safi-navigation a:not(.safi-nav-action):not(.safi-mobile-agent)::after{display:none}
+.safi-header .safi-navigation a:not(.safi-nav-action):not(.safi-mobile-agent):hover{background:#dce6df;color:var(--ink)}
+.safi-header .safi-navigation a:not(.safi-nav-action):not(.safi-mobile-agent)[aria-current]{background:var(--ink);color:#fff}
+.safi-header .safi-navigation a:not(.safi-nav-action):not(.safi-mobile-agent):active{transform:scale(.96)}
+.safi-header .safi-navigation .safi-nav-action{display:none}
+.safi-desktop-action{
+  display:inline-flex;align-items:center;justify-content:center;gap:13px;
+  min-height:51px;padding:0 20px;background:var(--orange);color:var(--ink);
+  font-size:.9rem;font-weight:800;white-space:nowrap;
+  transition:background .2s ease,transform .24s var(--safi-ease);
+}
+.safi-desktop-action:hover{background:#c9e843;transform:translateY(-2px)}
+.safi-desktop-action svg{transition:transform .24s var(--safi-ease)}
+.safi-desktop-action:hover svg{transform:translate(2px,-2px)}
+.safi-desktop-action:active{transform:translateY(1px)}
+.safi-scene-tag{
+  position:absolute;z-index:3;top:18px;left:18px;
+  padding:9px 13px;background:#f8faf5ec;color:var(--ink);
+  font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  pointer-events:none;
+}
+
+.safi-map-page{padding-top:clamp(35px,4vw,55px)}
+.safi-map-heading{display:flex;justify-content:space-between;align-items:end;gap:25px;margin-bottom:30px}
+.safi-map-page .page-top{margin:0;max-width:1050px}
+.safi-map-page .page-top .back{display:none}
+.safi-map-page .page-top .eyebrow{color:#4e736c;font-size:.82rem;text-transform:uppercase;letter-spacing:.035em}
+.safi-map-page .page-top h1{font-size:clamp(3.35rem,5.2vw,5.4rem);margin:12px 0 14px;line-height:.98}
+.safi-map-page .page-top .intro{font-size:1.05rem;max-width:63ch}
+.safi-map-meta{flex:none;margin:0 0 4px;color:#617676;text-align:right;font-size:.77rem;line-height:1.55;font-weight:750}
+.safi-map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:16px}
+.safi-map-page .filters{margin:0;gap:7px}
+.safi-map-page .filters button{
+  min-height:40px;padding:0 17px;
+  border:1px solid #bdcdc3;border-radius:50px;background:#f8faf7;color:#48625d;
+  font-size:.83rem;font-weight:800;
+  transition:background .2s ease,color .2s ease,transform .2s var(--safi-ease);
+}
+.safi-map-page .filters button:hover{background:#e4ece5;transform:translateY(-1px)}
+.safi-map-page .filters button.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.safi-map-page .filters button.active:hover{background:#263a3d}
+.safi-map-switch{display:flex;gap:3px;padding:4px;border:1px solid #cbd8d0;border-radius:50px;background:#e4ebe5}
+.safi-map-switch button{
+  min-height:33px;padding:0 14px;border:0;border-radius:50px;background:transparent;
+  color:#58716b;font-size:.8rem;font-weight:800;
+  transition:background .2s ease,color .2s ease;
+}
+.safi-map-switch button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 5px #18302916}
+.safi-map-page .map-layout{grid-template-columns:minmax(0,1fr) 350px;gap:18px;align-items:stretch;min-height:577px}
+.safi-map-page .map-wrap{position:relative;min-width:0;min-height:577px}
+.safi-map-page .map{height:100%;min-height:577px;border:1px solid #c5d5c7;background:#dde8d9}
+.safi-map-page .leaflet-control-zoom{border:0;box-shadow:0 5px 20px #263d2d20}
+.safi-map-page .leaflet-control-zoom a{width:37px;height:37px;line-height:37px;border-color:#e2ebe3;color:var(--ink)}
+.safi-map-count{
+  position:absolute;z-index:500;top:18px;left:18px;
+  display:flex;align-items:center;gap:9px;margin:0;padding:11px 14px;
+  background:#fbfdf9;color:var(--ink);box-shadow:0 6px 20px #263d2d20;
+  font-size:.78rem;font-weight:800;pointer-events:none;
+}
+.safi-map-count i{width:8px;height:8px;border-radius:50%;background:#6e927c}
+.safi-map-preview{
+  position:absolute;z-index:500;left:20px;bottom:29px;
+  display:block;width:min(250px,calc(100% - 40px));padding:12px;
+  background:#fff;border:0;box-shadow:0 15px 45px #18352838;
+  text-align:left;cursor:pointer;
+  transition:transform .25s var(--safi-ease),box-shadow .25s ease;
+}
+.safi-map-preview:hover{transform:translateY(-4px);box-shadow:0 19px 48px #1835284d}
+.safi-map-preview img{display:block;width:100%;height:104px;object-fit:cover}
+.safi-map-preview-copy{display:grid;gap:5px;margin-top:9px}
+.safi-map-preview-copy small{font-size:.64rem;font-weight:800;color:#598174;text-transform:uppercase}
+.safi-map-preview-copy strong{font:700 1.06rem/1.14 var(--serif);letter-spacing:-.035em;color:var(--ink)}
+.safi-map-preview-copy>span{font-size:.72rem;color:#5c7473}
+.safi-map-page .map-note{
+  position:absolute;z-index:500;right:10px;bottom:8px;max-width:240px;
+  padding:4px 7px;background:#f7faf4d9;color:#526962;font-size:.67rem;
+}
+.safi-map-page .map-list{
+  display:flex;flex-direction:column;min-width:0;padding:0;
+  background:#f9fbf8;border:1px solid #cbd8d0;
+}
+.safi-map-list-head{padding:21px 22px 19px;border-bottom:1px solid #d5dfd7}
+.safi-map-list-head .safi-map-list-kicker{margin:0;color:#548075;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.045em}
+.safi-map-page .map-list h2{margin:6px 0 0;font:700 1.65rem/1.08 var(--serif);letter-spacing:-.05em}
+.safi-map-list-head>p:last-child{margin:7px 0 0;color:#678078;font-size:.76rem}
+.safi-map-page .map-row{
+  min-height:122px;padding:17px 20px;align-items:flex-start;
+  border:0;border-bottom:1px solid #dbe4dd;
+  color:var(--ink);transition:background .2s ease,padding .25s var(--safi-ease);
+}
+.safi-map-page .map-row:hover,.safi-map-page .map-row:focus-visible{padding-left:25px;background:#edf5e6}
+.safi-map-page .map-row>div{min-width:0}
+.safi-map-page .map-row strong{display:block;font:700 1rem/1.2 var(--serif);letter-spacing:-.025em}
+.safi-map-page .map-row small{margin-top:7px;font-size:.73rem;color:#607572}
+.safi-map-page .map-row .badge{margin-top:11px;padding:6px 9px;background:#e1edd3;color:#325247;font-size:.7rem}
+.safi-map-page .map-row .badge.ongoing{background:#f7e9d7;color:#906744}
+.safi-map-page .map-row .badge.done{background:#dcece6;color:#416d60}
+.safi-map-page .map-row>svg{margin-top:1px}
+.safi-map-page .map-detail-content{padding:18px 22px}
+.safi-map-page .safi-map-empty{padding:20px 22px;color:#526b68}
+.safi-map-page .map-layout[data-view=liste]{display:block;min-height:0}
+.safi-map-page .map-layout[data-view=liste] .map-wrap{display:none}
+.safi-map-page .map-layout[data-view=liste] .map-list{max-width:900px}
+.safi-map-page .map-layout[data-view=liste] .map-row{min-height:105px}
+
+@media(max-width:1050px){
+  .safi-head-actions{gap:15px}
+  .safi-header .safi-navigation a:not(.safi-nav-action):not(.safi-mobile-agent){padding-inline:13px}
+  .safi-desktop-action{padding-inline:15px}
+  .safi-map-page .map-layout{grid-template-columns:minmax(0,1fr) 310px}
+}
+@media(max-width:850px){
+  .safi-map-page .map-layout{grid-template-columns:1fr}
+  .safi-map-page .map-wrap,.safi-map-page .map{min-height:430px}
+  .safi-map-page .map-list{min-height:0}
+}
+@media(max-width:760px){
+  .safi-header .head-inner{min-height:69px}
+  .safi-head-actions{display:contents}
+  .safi-desktop-action{display:none}
+  .safi-header .safi-navigation{
+    display:none;inset:calc(100% + 7px) 18px auto;
+    margin:0;padding:9px;background:var(--ink);
+    border:1px solid #40545a;border-radius:12px;
+    box-shadow:0 18px 36px #14252b35;
+  }
+  .safi-header .safi-navigation[data-open=true]{display:grid}
+  .safi-header .safi-navigation a:not(.safi-nav-action):not(.safi-mobile-agent){
+    justify-content:flex-start;min-height:49px;padding:0 13px;
+    border-radius:7px;background:transparent;color:#f4f8f3;font-size:.95rem;
+  }
+  .safi-header .safi-navigation a:not(.safi-nav-action):not(.safi-mobile-agent)[aria-current],
+  .safi-header .safi-navigation a:not(.safi-nav-action):not(.safi-mobile-agent):hover{background:#30454a;color:#fff}
+  .safi-header .safi-navigation .safi-nav-action{display:flex;margin:8px 0 0;border-radius:6px}
+  .safi-header .safi-navigation .safi-mobile-agent{display:flex;border-radius:6px}
+  .safi-scene-tag{top:12px;left:12px;padding:8px 10px;font-size:.62rem}
+  .safi-map-heading{display:block;margin-bottom:27px}
+  .safi-map-meta{display:none}
+  .safi-map-page .page-top h1{font-size:clamp(3rem,9.4vw,4.2rem)}
+  .safi-map-page .page-top .intro{font-size:.94rem}
+  .safi-map-toolbar{display:block}
+  .safi-map-page .filters{display:flex;flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px}
+  .safi-map-page .filters button{flex:none;min-height:37px;padding-inline:13px;font-size:.76rem}
+  .safi-map-switch{display:none}
+  .safi-map-page .map-layout[data-view=liste]{display:grid}
+  .safi-map-page .map-layout[data-view=liste] .map-wrap{display:block}
+  .safi-map-page .map-wrap,.safi-map-page .map{min-height:355px}
+  .safi-map-page .map-wrap{height:355px}
+  .safi-map-count{top:14px;left:14px;padding:9px 11px;font-size:.7rem}
+  .safi-map-preview{left:auto;right:12px;bottom:17px;width:190px;padding:9px}
+  .safi-map-preview img{height:65px}
+  .safi-map-preview-copy strong{font-size:.86rem}
+  .safi-map-page .map-note{left:9px;right:auto;bottom:4px;max-width:150px;font-size:.55rem}
+  .safi-map-page .map-row{min-height:112px}
+}
+@media(prefers-reduced-motion:reduce){
+  .safi-header .safi-navigation a,.safi-desktop-action,.safi-desktop-action svg,
+  .safi-map-page .filters button,.safi-map-switch button,.safi-map-preview,.safi-map-page .map-row{transition:none!important}
+  .safi-desktop-action:hover,.safi-map-preview:hover,.safi-map-page .filters button:hover{transform:none}
+}

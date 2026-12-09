@@ -22,6 +22,7 @@ export default function Home({onScene}){
           <img className="safi-compare-after" src={cleanImage} alt="Le passage dégagé devant un portail vert, dans une scène illustrative de la Ruashi." width="1050" height="700" fetchPriority="high"/>
           <img className="safi-compare-before" src={streetImage} alt="" width="1050" height="700" aria-hidden="true"/>
           <div className="safi-compare-line" aria-hidden="true"><span><MoveHorizontal size={22}/></span></div>
+          <span className="safi-scene-tag">Ruashi · scène illustrative</span>
         </div>
         <figcaption><span>Avant</span><input type="range" min="0" max="100" value={split} onChange={event=>setSplit(Number(event.target.value))} aria-label="Comparer la rue avant et après le nettoyage" aria-valuetext={`${split} % avant, ${100-split} % après`}/><span>Après</span></figcaption>
         <p className="safi-figure-note">Ruashi, Lubumbashi <span aria-hidden="true">·</span> Scène illustrative</p>
