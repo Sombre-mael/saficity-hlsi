@@ -1,23 +1,31 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {Animated,Platform,Pressable,SafeAreaView,StatusBar as NativeStatusBar,View} from 'react-native'
+import {Animated,Keyboard,View} from 'react-native'
 import {StatusBar} from 'expo-status-bar'
+import {useFonts} from 'expo-font'
+import {DMSans_400Regular} from '@expo-google-fonts/dm-sans/400Regular'
+import {DMSans_700Bold} from '@expo-google-fonts/dm-sans/700Bold'
+import {SpaceGrotesk_700Bold} from '@expo-google-fonts/space-grotesk/700Bold'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context'
 import {HomeScreen,ReportScreen,MapScreen,FollowScreen} from './src/citizen'
 import {OperationsScreen} from './src/operations'
 import {publish} from './src/api'
 import {seed} from './src/data'
-import {Typography} from './src/ui'
+import {AppHeader,BottomNavigation,useReducedMotion} from './src/navigation'
 import {color as c} from './src/theme'
 
 const KEY='saficity-expo-demo-v1'
-const tabs=[['home','Accueil','⌂'],['report','Signaler','＋'],['map','Carte','◇'],['follow','Suivi','◎'],['ops','Équipes','↗']]
-export default function App(){
+export default function App(){const [loaded,error]=useFonts({DMSans_400Regular,DMSans_700Bold,SpaceGrotesk_700Bold});if(!loaded&&!error)return <View style={{flex:1,backgroundColor:c.paper}}/>;return <SafeAreaProvider><SafiApp/></SafeAreaProvider>}
+function SafiApp(){
   const [tab,setTab]=useState('home'),[mode,setMode]=useState('demo'),[reports,setReports]=useState(seed),[ready,setReady]=useState(false),[reference,setReference]=useState(''),[receipt,setReceipt]=useState(null),[busy,setBusy]=useState(false)
+  const [keyboardVisible,setKeyboardVisible]=useState(false)
+  const reducedMotion=useReducedMotion()
   const opacity=useRef(new Animated.Value(1)).current
   useEffect(()=>{AsyncStorage.getItem(KEY).then(raw=>{if(raw){const saved=JSON.parse(raw);if(Array.isArray(saved))setReports(saved)}}).catch(()=>{}).finally(()=>setReady(true))},[])
   useEffect(()=>{if(ready)AsyncStorage.setItem(KEY,JSON.stringify(reports)).catch(()=>{})},[reports,ready])
-  useEffect(()=>{opacity.setValue(0);Animated.timing(opacity,{toValue:1,duration:240,useNativeDriver:true}).start()},[tab,mode])
-  function go(next){setTab(next)}
+  useEffect(()=>{const show=Keyboard.addListener('keyboardDidShow',()=>setKeyboardVisible(true));const hide=Keyboard.addListener('keyboardDidHide',()=>setKeyboardVisible(false));return ()=>{show.remove();hide.remove()}},[])
+  useEffect(()=>{if(reducedMotion){opacity.setValue(1);return}opacity.setValue(0);const animation=Animated.timing(opacity,{toValue:1,duration:230,useNativeDriver:true});animation.start();return ()=>animation.stop()},[tab,mode,reducedMotion,opacity])
+  function go(next){Keyboard.dismiss();setTab(next)}
   function update(id,patch){setReports(previous=>previous.map(report=>report.id===id?{...report,...patch}:report))}
   async function submit(input){
     setBusy(true)
@@ -30,10 +38,10 @@ export default function App(){
       setReceipt(saved);setReference(saved.id);go('follow')
     }finally{setBusy(false)}
   }
-  const screen=tab==='home'?<HomeScreen go={go} mode={mode} setMode={setMode} reports={reports}/>:tab==='report'?<ReportScreen mode={mode} onSubmit={submit} busy={busy}/>:tab==='map'?<MapScreen mode={mode} reports={reports} go={go} setFollowId={setReference}/>:tab==='follow'?<FollowScreen mode={mode} reports={reports} reference={reference} setReference={setReference} receipt={receipt}/>:<OperationsScreen mode={mode} reports={reports} update={update}/>
-  return <SafeAreaView style={{flex:1,backgroundColor:c.paper,paddingTop:Platform.OS==='android'?NativeStatusBar.currentHeight:0}}><StatusBar style="dark" backgroundColor={c.white}/>
-    <View style={{minHeight:58,backgroundColor:c.white,borderBottomWidth:1,borderColor:c.line,paddingHorizontal:20,flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><View style={{flexDirection:'row',alignItems:'center',gap:9}}><View style={{width:30,height:30,backgroundColor:c.ink,alignItems:'center',justifyContent:'center'}}><Typography style={{color:c.lime,fontSize:19,fontWeight:'900'}}>◇</Typography></View><Typography style={{fontSize:20,fontWeight:'900',letterSpacing:-1}}>SafiCity</Typography></View><View style={{paddingHorizontal:9,paddingVertical:5,backgroundColor:mode==='demo'?c.sage:c.lime}}><Typography style={{fontSize:10,fontWeight:'900'}}>{mode==='demo'?'DÉMO':'SERVEUR'}</Typography></View></View>
-    <Animated.View style={{flex:1,opacity}}>{screen}</Animated.View>
-    <View style={{flexDirection:'row',backgroundColor:c.white,borderTopWidth:1,borderColor:c.line,paddingBottom:Platform.OS==='ios'?8:3}}>{tabs.map(([id,label,icon])=><Pressable key={id} onPress={()=>go(id)} accessibilityRole="tab" accessibilityState={{selected:tab===id}} style={{flex:1,minHeight:59,alignItems:'center',justifyContent:'center',borderTopWidth:3,borderTopColor:tab===id?c.lime:'transparent'}}><Typography style={{fontSize:20,lineHeight:22,color:tab===id?c.ink:c.muted}}>{icon}</Typography><Typography style={{fontSize:10,fontWeight:tab===id?'900':'700',color:tab===id?c.ink:c.muted}}>{label}</Typography></Pressable>)}</View>
+  const screen=tab==='home'?<HomeScreen go={go} mode={mode} setMode={setMode} setFollowId={setReference} reports={reports}/>:tab==='report'?<ReportScreen mode={mode} onSubmit={submit} busy={busy} go={go}/>:tab==='map'?<MapScreen mode={mode} reports={reports} go={go} setFollowId={setReference}/>:tab==='follow'?<FollowScreen mode={mode} reports={reports} reference={reference} setReference={setReference} receipt={receipt}/>:<OperationsScreen mode={mode} reports={reports} update={update}/>
+  return <SafeAreaView edges={['top','left','right']} style={{flex:1,backgroundColor:c.white}}><StatusBar style="dark" backgroundColor={c.white}/>
+    <AppHeader mode={mode}/>
+    <Animated.View style={{flex:1,backgroundColor:c.paper,opacity,transform:[{translateY:opacity.interpolate({inputRange:[0,1],outputRange:[8,0]})}]}}>{screen}</Animated.View>
+    {!keyboardVisible&&<BottomNavigation current={tab} onNavigate={go} reducedMotion={reducedMotion}/>}
   </SafeAreaView>
 }
