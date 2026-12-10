@@ -19,13 +19,15 @@ Depuis la racine, `pnpm run dev:mobile` démarre aussi Expo. Scannez le QR code 
 - **Agent** : qualification et validation des signalements, puis coordination de l’intervention. Le mode connecté prévoit une connexion et les routes de modération existantes.
 - **Agence** : file des missions attribuées, photo après collecte et note de terrain, puis contrôle du résultat par l’agent.
 
-Le mode **démo** permet de parcourir ces étapes sans serveur. Ses dossiers et agences préchargés sont fictifs ; les changements sont conservés localement sur l’appareil. Le mode connecté n’apparaît que lorsqu’une origine d’API est configurée. Les comptes Agence, l’affectation réelle, la preuve de collecte côté serveur et la vérification biométrique Halisi attendent encore leurs contrats d’API. Aucune vérification biométrique n’est réalisée dans l’application.
+Le mode **démo** permet de parcourir ces étapes sans serveur. Ses dossiers et agences préchargés sont fictifs ; les changements sont conservés localement sur l’appareil. Le site et l’application mobile utilisent par défaut le [backend SafiCity](https://github.com/GildasTshibanda/saficity-backend) déployé à `https://saficity-backend.vercel.app`. Les comptes Agence, l’affectation réelle, la preuve de collecte côté serveur et Halisi attendent encore leurs routes d’API. La caméra frontale sert uniquement à montrer un contrôle facial simulé ; elle ne vérifie pas l’identité.
 
 ## Configuration d’une API
 
-Le site lit `VITE_SAFICITY_API_URL`. L’application mobile lit `EXPO_PUBLIC_SAFICITY_API_URL` depuis `mobile/.env.local` (voir [`mobile/.env.example`](mobile/.env.example)). Sur téléphone, utilisez une origine HTTPS joignable depuis l’appareil. Les variables `VITE_` et `EXPO_PUBLIC_` sont intégrées aux clients : n’y placez ni clé secrète, ni mot de passe, ni donnée Halisi.
+Le site lit `VITE_SAFICITY_API_URL`. L’application mobile lit `EXPO_PUBLIC_SAFICITY_API_URL` depuis `mobile/.env.local` (voir [`mobile/.env.example`](mobile/.env.example)). Ces variables facultatives remplacent l’URL du backend par défaut. Sur téléphone, utilisez une origine HTTPS joignable depuis l’appareil. Les variables `VITE_` et `EXPO_PUBLIC_` sont intégrées aux clients : n’y placez ni clé secrète, ni mot de passe, ni donnée Halisi.
 
-Le contrat client actuel comprend `POST /api/reports`, `GET /api/reports/:id`, `POST /api/admin/login`, `GET /api/admin/reports` et `PATCH /api/admin/reports/:id/status`. Les réponses et les règles d’accès doivent être validées avec le serveur avant toute mise en service. Les détails d’un dossier en attente ou rejeté ne sont pas exposés dans le suivi public.
+Le contrat client actuel comprend `POST /api/reports`, `GET /api/reports`, `GET /api/reports/:id`, `POST /api/admin/login` (corps JSON `login`, `password`), `GET /api/admin/reports`, `GET /api/admin/stats` et `PATCH /api/admin/reports/:id/status`. Les détails d’un dossier en attente ou rejeté ne sont pas exposés dans le suivi public.
+
+Pour que le site web puisse appeler l’API, le backend doit autoriser son origine dans `CORS_ORIGINS` (notamment `https://saficity-lushi.vercel.app`, et `http://localhost:5173` pour Vite local). Le backend a aussi besoin de ses variables privées `S3_ENDPOINT_URL`, `S3_BUCKET`, `S3_ACCESS_KEY_ID` et `S3_SECRET_ACCESS_KEY` pour créer et lister les signalements avec photos. Ces valeurs appartiennent au déploiement backend et ne doivent jamais être copiées dans le frontend.
 
 ## Organisation
 

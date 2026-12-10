@@ -26,7 +26,7 @@ import './operations.css'
 const Tour=lazy(()=>import('./tour'))
 const KEY='saficity-prototype-v1'
 const demoMode=new URLSearchParams(location.search).get('mode')==='demo'
-const api=createApi(import.meta.env.VITE_SAFICITY_API_URL,{serverManagedResolve:import.meta.env.VITE_SAFICITY_RESOLVE_SERVER_MANAGED==='true',evidenceV3:import.meta.env.VITE_SAFICITY_EVIDENCE_V3==='true'})
+const api=createApi(import.meta.env.VITE_SAFICITY_API_URL||'https://saficity-backend.vercel.app',{serverManagedResolve:import.meta.env.VITE_SAFICITY_RESOLVE_SERVER_MANAGED==='true',evidenceV3:import.meta.env.VITE_SAFICITY_EVIDENCE_V3==='true'})
 const pages=['accueil','signaler','carte','suivi','gestion','agence','parcours']
 const homeAnchors=['#decouvrir','#aide']
 const demoAnchors=['#sur-la-carte','#qui-fait-quoi']
@@ -176,7 +176,7 @@ function ReportForm({save,reports,live=false,available=true}){
       <DossierVisual photo={sent.photo} landmark={sent.landmark} position={Number.isFinite(sent.lat)} caption="LE DÉPÔT SIGNALÉ"/>
       <div className="receipt-reference" data-copied={copyInfo==='Référence copiée.'}><p>Référence du signalement</p><div className="reference"><code>{sent.id}</code><button type="button" className="btn secondary compact" onClick={copy}>{copyInfo==='Référence copiée.'?'Copiée':'Copier la référence'}</button></div><p className="micro" role="status">{copyInfo}</p></div><LinkButton href={'#suivi/'+sent.id}>Voir le suivi</LinkButton></div>:
     <div className="form-grid safi-single-form"><form className="panel report-form report-form-v4" ref={form} onSubmit={submit} noValidate>
-      <ReportProgress done={done} onJump={jump}/>{!available&&<p role="status" className="api-unavailable">Service non configuré. Le formulaire n’enverra rien pour l’instant.</p>}
+      <ReportProgress done={done} onJump={jump}/>{!available&&<p role="status" className="api-unavailable">Service indisponible. Le formulaire n’enverra rien pour l’instant.</p>}
       <div className="form-step" data-field="photo" tabIndex={-1} aria-labelledby="photo-title"><h2 className="form-label" id="photo-title"><span>01</span> Photo du dépôt{photo&&<Check size={18} className="field-check" aria-label="Photo ajoutée"/>}</h2>
       {photo?<div className="photo-review"><img src={photo} alt="Aperçu de la photo du dépôt"/><span><Check size={16} aria-hidden="true"/> {fileName}</span></div>:<p className="form-helper">Cadre les déchets sans montrer de visages ni de plaques.</p>}
       <div className="photo-actions"><button type="button" className="btn secondary" onClick={()=>form.current?.querySelector('#photo-camera')?.click()}><Camera size={18} aria-hidden="true"/> Prendre une photo</button><button type="button" className="btn secondary" onClick={()=>form.current?.querySelector('#photo')?.click()}><Upload size={18} aria-hidden="true"/> Galerie</button></div>
@@ -294,6 +294,7 @@ function readReports(){try{const a=JSON.parse(localStorage.getItem(KEY));return 
 function getRoute(){const h=location.hash.slice(1).split('/')[0];return demoAnchors.includes(location.hash)?'parcours':pages.includes(h)?h:'accueil'}
 function App(){
   const [page,setPage]=useState(getRoute),[hash,setHash]=useState(location.hash),[reports,setReports]=useState(readReports)
+  const [serviceError,setServiceError]=useState('')
   const current=useRef(page),lastRendered=useRef(null)
   const [inScene,setInScene]=useState(false)
   useEffect(()=>{
@@ -315,16 +316,22 @@ function App(){
   function persist(v){try{localStorage.setItem(KEY,JSON.stringify(v));setReports(v);return true}catch{return false}}
   const [mapRequest,setMapRequest]=useState(0),[remoteMap,setRemoteMap]=useState({items:[],pending:false,error:''})
   useEffect(()=>{
+    if(demoMode||!api.configured)return
+    const abort=new AbortController()
+    api.publicReports(abort.signal).then(()=>{if(!abort.signal.aborted)setServiceError('')}).catch(e=>{if(!abort.signal.aborted)setServiceError(e.message)})
+    return()=>abort.abort()
+  },[])
+  useEffect(()=>{
     if(demoMode||page!=='carte')return
     const abort=new AbortController()
     setRemoteMap({items:[],pending:true,error:''})
-    api.publicReports(abort.signal).then(items=>{if(!abort.signal.aborted)setRemoteMap({items,pending:false,error:''})}).catch(e=>{if(!abort.signal.aborted)setRemoteMap({items:[],pending:false,error:e.message})})
+    api.publicReports(abort.signal).then(items=>{if(!abort.signal.aborted){setRemoteMap({items,pending:false,error:''});setServiceError('')}}).catch(e=>{if(!abort.signal.aborted){setRemoteMap({items:[],pending:false,error:e.message});setServiceError(e.message)}})
     return()=>abort.abort()
   },[page,mapRequest])
   return <><a className="skip" href="#content" onClick={e=>{e.preventDefault();document.getElementById('content')?.focus()}}>Aller au contenu</a>
   <Navigation page={page} activePage={page==='accueil'&&inScene?'decouvrir':page==='parcours'?'decouvrir':page}/>
-  {(demoMode||!api.configured)&&<div className="app-note"><div className="shell"><i aria-hidden="true"/>{demoMode?'Mode démo : rien n’est envoyé à la ville.':<>Service indisponible. <a href="?mode=demo">Essayer en mode démo</a></>}</div></div>}
-  <main id="content" tabIndex={-1}><div key={page} className="motion-route" data-route={page}>{page==='accueil'?<Home onScene={setInScene}/>:page==='parcours'?<Suspense fallback={<p className="shell tour-loading" role="status">Chargement de la démonstration…</p>}><Tour hash={hash}/></Suspense>:page==='signaler'?<ReportForm reports={demoMode?reports:[]} live={!demoMode} available={demoMode||api.configured} save={demoMode?r=>persist([r,...reports]):r=>api.publish(r)}/>:page==='carte'?<MapView reports={demoMode?reports:remoteMap.items} live={!demoMode} fetchState={remoteMap} onRefresh={()=>setMapRequest(n=>n+1)}/>:page==='suivi'?<Follow reports={reports} live={!demoMode} initialId={hash.split('/')[1]??''}/>:page==='agence'?<Agency reports={demoMode?reports:[]} patch={(id,data)=>persist(changeReport(reports,id,data))} live={!demoMode}/>:demoMode?<Agent Badge={Badge} reports={reports} patch={(id,data)=>persist(changeReport(reports,id,data))}/>:<LiveAgent api={api} Badge={Badge}/>}</div></main>
+  {(demoMode||!api.configured||serviceError)&&<div className="app-note"><div className="shell"><i aria-hidden="true"/>{demoMode?'Mode démo : rien n’est envoyé à la ville.':<>Service indisponible. <a href="?mode=demo">Essayer en mode démo</a></>}</div></div>}
+  <main id="content" tabIndex={-1}><div key={page} className="motion-route" data-route={page}>{page==='accueil'?<Home onScene={setInScene}/>:page==='parcours'?<Suspense fallback={<p className="shell tour-loading" role="status">Chargement de la démonstration…</p>}><Tour hash={hash}/></Suspense>:page==='signaler'?<ReportForm reports={demoMode?reports:[]} live={!demoMode} available={demoMode||(api.configured&&!serviceError)} save={demoMode?r=>persist([r,...reports]):r=>api.publish(r)}/>:page==='carte'?<MapView reports={demoMode?reports:remoteMap.items} live={!demoMode} fetchState={remoteMap} onRefresh={()=>setMapRequest(n=>n+1)}/>:page==='suivi'?<Follow reports={reports} live={!demoMode} initialId={hash.split('/')[1]??''}/>:page==='agence'?<Agency reports={demoMode?reports:[]} patch={(id,data)=>persist(changeReport(reports,id,data))} live={!demoMode}/>:demoMode?<Agent Badge={Badge} reports={reports} patch={(id,data)=>persist(changeReport(reports,id,data))}/>:<LiveAgent api={api} Badge={Badge}/>}</div></main>
   <SiteFooter Logo={Logo} page={page} demoMode={demoMode}/></>
 }
 createRoot(document.getElementById('root')).render(<App/>)

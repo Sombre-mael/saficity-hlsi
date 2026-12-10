@@ -17,14 +17,14 @@ test('le contrat relie deux clients distincts et masque les dépôts non approuv
       assert.equal(req.headers.Authorization,undefined);assert.equal(req.credentials,'omit')
       report={...sample};return json({id,status:'pending',created_at:sample.created_at},201)
     }
-    if(path==='/api/admin/login'){assert.deepEqual(JSON.parse(req.body),{username:'agent_test',password:'test-only'});return json({access_token:'token-fictif'})}
+    if(path==='/api/admin/login'){assert.deepEqual(JSON.parse(req.body),{login:'agent_test',password:'test-only-password'});return json({access_token:'token-fictif'})}
     if(path.startsWith('/api/admin/')&&req.headers.Authorization!=='Bearer token-fictif')return json({},401)
-    if(path==='/api/admin/reports')return json({items:[report]})
+    if(path==='/api/admin/reports')return json([report])
     if(path==='/api/admin/stats')return json({total:1,by_status:{[report.status]:1}})
     if(path.endsWith('/status')){report={...report,...JSON.parse(req.body)};return new Response(null,{status:204})}
     if(path.endsWith('/location')){assert.deepEqual(JSON.parse(req.body),{latitude:-11.66,longitude:27.48});report={...report,...JSON.parse(req.body)};return new Response(null,{status:204})}
     if(path.endsWith('/resolve')){assert.ok(req.body instanceof FormData);assert.equal(req.body.get('after_photo').name,'apres-intervention.jpg');report={...report,status:'resolved',after_image_url:'https://storage.example/apres.jpg'};return json(report)}
-    if(path==='/api/reports')return json({items:[report]})
+    if(path==='/api/reports')return json([report])
     if(path==='/api/reports/'+id)return json(report)
     return json({},404)
   }
@@ -35,7 +35,7 @@ test('le contrat relie deux clients distincts et masque les dépôts non approuv
   const pending=await publicApi.follow(id)
   assert.equal(pending.photo,'');assert.equal(pending.description,'');assert.equal(pending.lat,null)
   await assert.rejects(admin.agentReports(''),{status:401})
-  const token=await admin.login('agent_test','test-only')
+  const token=await admin.login('agent_test','test-only-password')
   assert.equal((await admin.agentReports(token))[0].photo,sample.image_url)
   assert.equal((await admin.agentStats(token)).byStatus['En attente'],1)
   await admin.updateLocation(token,id,{lat:-11.66,lng:27.48})
@@ -59,6 +59,14 @@ test('échecs, endpoint absent et clôture non confirmée ne sont pas des succè
   await assert.rejects(unchanged.resolve('fake',id,photo),/pas confirmé la clôture/)
   await assert.rejects(unchanged.moderate('fake',id,'Résolu','Opération interdite'),/directement/)
   await assert.rejects(createApi(origin,{fetcher:noNetwork}).publish({lat:null,lng:null,photo,description:'test'}),/coordonnées/)
+})
+
+test('les coordonnées Decimal du backend deviennent des nombres pour la carte',async()=>{
+  const report={...sample,status:'validated',latitude:'-11.664',longitude:'27.482'}
+  const api=createApi(origin,{fetcher:()=>json([report])})
+  const [item]=await api.publicReports()
+  assert.equal(item.lat,-11.664)
+  assert.equal(item.lng,27.482)
 })
 
 test('aucune photo après ne sort avant clôture ; aucun élément sans point sur la carte',async()=>{

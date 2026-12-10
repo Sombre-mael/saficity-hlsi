@@ -9,7 +9,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context'
 import {HomeScreen,ReportScreen,MapScreen,FollowScreen} from './src/citizen'
 import {OperationsScreen} from './src/operations'
-import {publish} from './src/api'
+import {apiBase,publish} from './src/api'
 import {seed} from './src/data'
 import {AppHeader,BottomNavigation,useReducedMotion} from './src/navigation'
 import {color as c} from './src/theme'
@@ -17,7 +17,7 @@ import {color as c} from './src/theme'
 const KEY='saficity-expo-demo-v1'
 export default function App(){const [loaded,error]=useFonts({DMSans_400Regular,DMSans_700Bold,SpaceGrotesk_700Bold});if(!loaded&&!error)return <View style={{flex:1,backgroundColor:c.paper}}/>;return <SafeAreaProvider><SafiApp/></SafeAreaProvider>}
 function SafiApp(){
-  const [tab,setTab]=useState('home'),[mode,setMode]=useState('demo'),[reports,setReports]=useState(seed),[ready,setReady]=useState(false),[reference,setReference]=useState(''),[receipt,setReceipt]=useState(null),[busy,setBusy]=useState(false)
+  const [tab,setTab]=useState('home'),[mode,setMode]=useState(apiBase?'live':'demo'),[reports,setReports]=useState(seed),[ready,setReady]=useState(false),[reference,setReference]=useState(''),[receipt,setReceipt]=useState(null),[busy,setBusy]=useState(false)
   const [keyboardVisible,setKeyboardVisible]=useState(false)
   const reducedMotion=useReducedMotion()
   const opacity=useRef(new Animated.Value(1)).current

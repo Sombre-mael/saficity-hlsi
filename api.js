@@ -2,6 +2,7 @@ import {hasPoint,photoBlob} from './report-evidence.js'
 const statuses={pending:'En attente',validated:'Validé',in_progress:'En cours',resolved:'Résolu',rejected:'Rejeté'}
 const categories={'À qualifier':null,'Plastiques':'plastic_waste','Déchets ménagers':'household_waste','Gravats':'construction_waste','Autres':'other'}
 const labelsByCategory=Object.fromEntries(Object.entries(categories).filter(([,v])=>v).map(([k,v])=>[v,k]))
+const coordinate=(value,limit)=>{const number=typeof value==='number'?value:typeof value==='string'&&value.trim()?Number(value):NaN;return Number.isFinite(number)&&Math.abs(number)<=limit?number:null}
 export const isUuid=value=>/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(String(value))
 export const isPublicStatus=status=>['validated','in_progress','resolved'].includes(status)
 export class ApiError extends Error{
@@ -23,7 +24,8 @@ const messages={
   409:'Le dossier a changé ou la vérification n’a pas abouti. Actualise la file avant de réessayer.',
   413:'L’image est trop lourde pour le serveur.',
   422:'Le serveur ne valide pas les informations envoyées. Vérifie les champs ou le contrat de l’API.',
-  429:'Trop de demandes. Attends un instant avant de réessayer.'
+  429:'Trop de demandes. Attends un instant avant de réessayer.',
+  503:'Le service SafiCity est temporairement indisponible. Réessaie plus tard.'
 }
 function imageUrl(value,origin){
   if(typeof value!=='string'||!value)return ''
@@ -36,7 +38,7 @@ function row(input,origin,audience){
   const base={id:r.id,status:statuses[r.status],createdAt:created,date:created.slice(0,10)}
   if(audience==='receipt'||(audience==='public'&&!isPublicStatus(r.status)))return {...base,description:'',landmark:'',photo:'',lat:null,lng:null,category:'À qualifier'}
   return {...base,
-    lat:Number.isFinite(r.latitude)?r.latitude:null,lng:Number.isFinite(r.longitude)?r.longitude:null,
+    lat:coordinate(r.latitude,90),lng:coordinate(r.longitude,180),
     description:typeof r.description==='string'?r.description:'',landmark:typeof r.landmark==='string'?r.landmark:'',
     category:labelsByCategory[r.category]??(typeof r.category==='string'&&Object.hasOwn(categories,r.category)?r.category:'À qualifier'),
     photo:imageUrl(r.image_url||r.photo_url,origin),afterPhoto:r.status==='resolved'?imageUrl(r.after_image_url,origin):''}
@@ -78,7 +80,7 @@ export function createApi(base,{serverManagedResolve=false,evidenceV3=false,fetc
     async publicReports(signal){return rows(await request('/api/reports',{signal})).filter(r=>isPublicStatus(r?.status)).map(r=>row(r,origin,'public')).filter(hasPoint)},
     async follow(id,signal){return row(await request(path(id),{signal}),origin,'public')},
     async login(username,password){
-      const data=await request('/api/admin/login',{method:'POST',body:{username,password}})
+      const data=await request('/api/admin/login',{method:'POST',body:{login:username,password}})
       if(typeof data?.access_token!=='string'||!data.access_token.trim())throw new ApiError('Le serveur n’a pas ouvert de session agent.')
       return data.access_token
     },

@@ -26,3 +26,9 @@ test('la file agent conserve les détails utiles à la vérification',()=>{
   assert.equal(report.description,pending.description)
   assert.equal(report.latitude,pending.latitude)
 })
+
+test('les coordonnées Decimal du backend deviennent des nombres',()=>{
+  const report=normalize({...pending,status:'validated',latitude:'-11.66',longitude:'27.48'})
+  assert.equal(report.latitude,-11.66)
+  assert.equal(report.longitude,27.48)
+})
