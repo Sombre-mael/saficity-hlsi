@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from 'react'
-import {ActivityIndicator,ScrollView,View} from 'react-native'
+import {ScrollView,View} from 'react-native'
 import {Lucide} from '@react-native-vector-icons/lucide'
+import {CameraView,useCameraPermissions} from 'expo-camera'
 import {Button,Chip,Eyebrow,Field,MiniReport,Panel,Photo,Status,Title,Typography} from './ui'
 import {agencies,agencyName,categories,transition} from './data'
 import {agentReports,apiBase,login,moderate} from './api'
@@ -57,27 +58,44 @@ function LiveAgentDesk(){
 export function OperationsScreen({mode,reports,update}){
   const [role,setRole]=useState('agent')
   const [verification,setVerification]=useState('idle')
+  const [cameraError,setCameraError]=useState('')
+  const [cameraPermission,requestCameraPermission]=useCameraPermissions()
   useEffect(()=>{
     if(verification!=='scanning')return
-    const timer=setTimeout(()=>setVerification('complete'),1800)
+    const timer=setTimeout(()=>setVerification('complete'),2800)
     return ()=>clearTimeout(timer)
   },[verification])
+  async function startFaceSimulation(){
+    setCameraError('')
+    setVerification('requesting')
+    try{
+      const permission=cameraPermission?.granted?cameraPermission:await requestCameraPermission()
+      if(!permission?.granted){setCameraError('Autorise l’accès à la caméra pour afficher l’aperçu facial.');setVerification('idle');return}
+      setVerification('opening')
+    }catch{setCameraError('Impossible d’ouvrir la caméra. Réessaie sur ton téléphone.');setVerification('idle')}
+  }
   if(verification!=='unlocked')return <ScrollView contentContainerStyle={{padding:22,paddingBottom:50}}>
     <Eyebrow>SAFICITY / ACCÈS ÉQUIPES</Eyebrow>
     <Title>Votre visage, avant la mission.</Title>
-    <Typography style={{color:c.muted,lineHeight:22}}>Simulation de vérification faciale avant les espaces Coordination et Collecte.</Typography>
+    <Typography style={{color:c.muted,lineHeight:22}}>Ouvre la caméra frontale pour simuler la vérification faciale avant les espaces Coordination et Collecte.</Typography>
     <Panel style={{backgroundColor:c.dark,borderTopWidth:4,borderTopColor:c.lime,padding:22,marginTop:27}}>
-      <View style={{height:132,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'#4d6660',marginBottom:22}}>
-        <Lucide name={verification==='complete'?'check':'scan-face'} size={62} color={c.lime}/>
-        {verification==='scanning'&&<ActivityIndicator size="small" color={c.lime} style={{position:'absolute',bottom:8}}/>}
+      <View style={{height:verification==='opening'||verification==='scanning'?320:170,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'#4d6660',marginBottom:22,overflow:'hidden'}}>
+        {verification==='opening'||verification==='scanning'?<>
+          <CameraView style={{width:'100%',height:'100%'}} facing="front" onCameraReady={()=>setVerification(current=>current==='opening'?'scanning':current)} onMountError={()=>{setCameraError('La caméra ne s’est pas ouverte. Réessaie sur ton téléphone.');setVerification('idle')}}/>
+          <View pointerEvents="none" style={{position:'absolute',top:0,bottom:0,left:0,right:0,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(10,22,24,0.13)'}}>
+            <View style={{width:190,height:238,borderWidth:3,borderColor:c.lime,borderRadius:110}}/>
+            <Typography style={{position:'absolute',bottom:10,color:c.white,fontSize:12,fontWeight:'700',backgroundColor:'rgba(10,22,24,0.75)',paddingHorizontal:10,paddingVertical:5}}>APERÇU · SIMULATION</Typography>
+          </View>
+        </>:<Lucide name={verification==='complete'?'check':'scan-face'} size={62} color={c.lime}/>}
       </View>
       <Eyebrow style={{color:c.lime}}>FUTUR PARCOURS HALISI · SIMULATION</Eyebrow>
-      <Typography accessibilityRole="header" style={{color:c.white,fontSize:26,fontWeight:'900',lineHeight:30,marginTop:9}}>{verification==='scanning'?'Simulation faciale en cours…':verification==='complete'?'Simulation terminée.':'Vérification faciale.'}</Typography>
-      <Typography style={{color:'#c5d8d1',lineHeight:21,marginTop:10}}>{verification==='complete'?'Vous pouvez explorer les espaces. Votre visage n’a pas été analysé et votre identité n’a pas été vérifiée.':'Aucune caméra n’est activée. Aucune image du visage n’est capturée ni conservée. Cette étape montre seulement le futur parcours.'}</Typography>
+      <Typography accessibilityRole="header" style={{color:c.white,fontSize:26,fontWeight:'900',lineHeight:30,marginTop:9}}>{verification==='requesting'?'Autorisation de la caméra…':verification==='opening'?'Ouverture de la caméra…':verification==='scanning'?'Contrôle simulé en cours…':verification==='complete'?'Simulation réussie.':'Vérification faciale.'}</Typography>
+      <Typography style={{color:'#c5d8d1',lineHeight:21,marginTop:10}}>{verification==='complete'?'Résultat fictif : aucun visage n’a été analysé et aucune identité n’a été vérifiée.':verification==='opening'||verification==='scanning'?'Place ton visage dans le cadre. L’aperçu est réel ; le contrôle affiché est simulé. Aucune image n’est enregistrée.':'La caméra frontale s’ouvrira avec ton autorisation. Aucune photo ne sera prise, enregistrée ou envoyée.'}</Typography>
     </Panel>
-    {verification==='idle'&&<Button icon="scan-face" onPress={()=>setVerification('scanning')}>Lancer la simulation faciale</Button>}
-    {verification==='scanning'&&<Button disabled>Simulation faciale en cours…</Button>}
+    {verification==='idle'&&<Button icon="scan-face" onPress={startFaceSimulation}>Ouvrir la caméra et simuler</Button>}
+    {(verification==='requesting'||verification==='opening'||verification==='scanning')&&<Button disabled icon="scan-face">{verification==='requesting'?'Autorisation de la caméra…':verification==='opening'?'Ouverture de la caméra…':'Contrôle simulé en cours…'}</Button>}
     {verification==='complete'&&<Button onPress={()=>setVerification('unlocked')}>Accéder aux espaces</Button>}
+    {!!cameraError&&<Typography accessibilityRole="alert" style={{color:c.red,marginTop:12}}>{cameraError}</Typography>}
     <Typography style={{color:c.muted,fontSize:12,lineHeight:18,marginTop:18}}>L’API Halisi n’est pas encore connectée. En mode connecté, le compte Agent exige toujours une connexion distincte.</Typography>
   </ScrollView>
   return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:22,paddingBottom:50}}><Eyebrow>SAFICITY / OPÉRATIONS</Eyebrow><Panel style={{backgroundColor:c.sage,marginTop:12,marginBottom:8}}><Eyebrow>PARCOURS FACIAL SIMULÉ TERMINÉ</Eyebrow><Typography style={{color:c.muted,fontSize:12,marginTop:5}}>Aucun visage analysé · aucune identité vérifiée.</Typography></Panel><View style={{flexDirection:'row',marginTop:11,marginBottom:15}}><Chip selected={role==='agent'} onPress={()=>setRole('agent')}>Coordination</Chip><Chip selected={role==='agency'} onPress={()=>setRole('agency')}>Collecte</Chip></View><Eyebrow>{role==='agent'?'ESPACE AGENT':'ESPACE AGENCE'}</Eyebrow><Title>{role==='agent'?'Faire avancer chaque dossier.':'Les missions de collecte.'}</Title><Typography style={{color:c.muted,lineHeight:21}}>{role==='agent'?'Vérifie, attribue et contrôle le résultat.':'Reçois la mission, collecte et transmets la preuve.'}</Typography>
