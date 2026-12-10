@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "vite",
+    "dev:mobile": "npm --prefix mobile start",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test"

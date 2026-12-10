@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "SafiCity",
+    "slug": "saficity-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      ["expo-image-picker", {"photosPermission": "SafiCity utilise une photo pour montrer le dépôt ou la collecte.", "cameraPermission": "SafiCity utilise l’appareil photo pour documenter le dépôt ou la collecte.", "microphonePermission": false}],
+      ["expo-location", {"locationWhenInUsePermission": "SafiCity utilise votre position pour placer le dépôt sur la carte."}]
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#18272D",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}
