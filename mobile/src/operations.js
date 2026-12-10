@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react'
-import {ScrollView,View} from 'react-native'
+import {ActivityIndicator,ScrollView,View} from 'react-native'
+import {Lucide} from '@react-native-vector-icons/lucide'
 import {Button,Chip,Eyebrow,Field,MiniReport,Panel,Photo,Status,Title,Typography} from './ui'
 import {agencies,agencyName,categories,transition} from './data'
 import {agentReports,apiBase,login,moderate} from './api'
@@ -13,7 +14,7 @@ function AgentDesk({reports,update,mode}){
   useEffect(()=>{if(report?.category&&categories.includes(report.category))setCategory(report.category)},[report?.id])
   function action(name){if(!report)return;const result=transition(report,name,{category,note,agencyId});if(result.error){setMessage(result.error);return}update(report.id,result.patch);if(name==='validate')setFilter('Actifs');if(name==='reject'||name==='resolve')setFilter('Clôturés');setSelectedId(report.id);setNote('');setMessage('Dossier mis à jour dans la démo.')}
   const counts=[reports.filter(r=>r.status==='En attente').length,reports.filter(r=>['Validé','En cours'].includes(r.status)).length,reports.filter(r=>['Résolu','Rejeté'].includes(r.status)).length]
-  return <><Panel style={{backgroundColor:c.dark,borderTopWidth:4,borderTopColor:c.lime}}><Eyebrow>IDENTITÉ DE L’AGENT</Eyebrow><Typography style={{color:c.white,fontSize:22,fontWeight:'900',marginTop:9}}>Halisi à connecter</Typography><Typography style={{color:'#c5d8d1',lineHeight:20,marginTop:7}}>Aucun contrôle biométrique actif dans cette application. Le relais réel attend l’API Halisi et le serveur.</Typography></Panel>
+  return <><Panel style={{backgroundColor:c.dark,borderTopWidth:4,borderTopColor:c.lime}}><Eyebrow>IDENTITÉ DE L’AGENT</Eyebrow><Typography style={{color:c.white,fontSize:22,fontWeight:'900',marginTop:9}}>Halisi à connecter</Typography><Typography style={{color:'#c5d8d1',lineHeight:20,marginTop:7}}>Le passage biométrique précédent est une simulation. Le contrôle réel attend l’API Halisi et le serveur.</Typography></Panel>
     <View style={{flexDirection:'row',marginTop:24,borderTopWidth:2,borderColor:c.ink}}>{[['En attente','À vérifier',counts[0]],['Actifs','À intervenir',counts[1]],['Clôturés','Clôturés',counts[2]]].map(([key,label,count])=><View key={key} style={{flex:1,borderRightWidth:1,borderColor:c.line,paddingVertical:13}}><Typography style={{fontSize:26,fontWeight:'900'}}>{String(count).padStart(2,'0')}</Typography><Chip selected={filter===key} onPress={()=>{setFilter(key);setSelectedId('')}}>{label}</Chip></View>)}</View>
     <Panel style={{padding:0}}><View style={{padding:17}}><Eyebrow>FILE DE TRAVAIL</Eyebrow><Typography style={{fontSize:25,fontWeight:'900',marginTop:5}}>Signalements</Typography><Typography style={{color:c.muted,marginTop:4}}>{visible.length} dossier(s) dans cette file</Typography><Button variant="secondary" onPress={()=>setFilter('Tous')}>Voir tous les dossiers</Button></View>{visible.length?visible.map(r=><MiniReport key={r.id} report={r} onPress={()=>setSelectedId(r.id)}/>):<Typography style={{padding:17,color:c.muted}}>Aucun dossier dans cette file.</Typography>}</Panel>
     {report&&<Panel><Eyebrow>DOSSIER {report.id}{report.sample?' · FICTIF':''}</Eyebrow><Typography style={{fontSize:25,fontWeight:'900',marginTop:6}}>{report.landmark||'Dépôt géolocalisé'}</Typography><View style={{marginVertical:10}}><Status value={report.status}/></View><Photo uri={report.photo} illustrative={report.sample} height={205}/><Typography style={{color:c.muted,marginTop:11,lineHeight:20}}>{report.description}</Typography><Typography style={{fontSize:12,color:c.muted,marginTop:7}}>{report.latitude?.toFixed(5)}, {report.longitude?.toFixed(5)}</Typography>
@@ -55,7 +56,30 @@ function LiveAgentDesk(){
 
 export function OperationsScreen({mode,reports,update}){
   const [role,setRole]=useState('agent')
-  return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:22,paddingBottom:50}}><Eyebrow>SAFICITY / OPÉRATIONS</Eyebrow><View style={{flexDirection:'row',marginTop:11,marginBottom:15}}><Chip selected={role==='agent'} onPress={()=>setRole('agent')}>Coordination</Chip><Chip selected={role==='agency'} onPress={()=>setRole('agency')}>Collecte</Chip></View><Eyebrow>{role==='agent'?'ESPACE AGENT':'ESPACE AGENCE'}</Eyebrow><Title>{role==='agent'?'Faire avancer chaque dossier.':'Les missions de collecte.'}</Title><Typography style={{color:c.muted,lineHeight:21}}>{role==='agent'?'Vérifie, attribue et contrôle le résultat.':'Reçois la mission, collecte et transmets la preuve.'}</Typography>
+  const [verification,setVerification]=useState('idle')
+  useEffect(()=>{
+    if(verification!=='scanning')return
+    const timer=setTimeout(()=>setVerification('complete'),1800)
+    return ()=>clearTimeout(timer)
+  },[verification])
+  if(verification!=='unlocked')return <ScrollView contentContainerStyle={{padding:22,paddingBottom:50}}>
+    <Eyebrow>SAFICITY / ACCÈS ÉQUIPES</Eyebrow>
+    <Title>Votre identité, avant la mission.</Title>
+    <Typography style={{color:c.muted,lineHeight:22}}>Parcours de vérification biométrique pour les espaces Coordination et Collecte.</Typography>
+    <Panel style={{backgroundColor:c.dark,borderTopWidth:4,borderTopColor:c.lime,padding:22,marginTop:27}}>
+      <View style={{height:132,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'#4d6660',marginBottom:22}}>
+        {verification==='scanning'?<ActivityIndicator size="large" color={c.lime}/>:<Lucide name={verification==='complete'?'check':'fingerprint'} size={62} color={c.lime}/>}
+      </View>
+      <Eyebrow style={{color:c.lime}}>FUTUR PARCOURS HALISI · SIMULATION</Eyebrow>
+      <Typography accessibilityRole="header" style={{color:c.white,fontSize:26,fontWeight:'900',lineHeight:30,marginTop:9}}>{verification==='scanning'?'Simulation en cours…':verification==='complete'?'Simulation terminée.':'Vérification biométrique.'}</Typography>
+      <Typography style={{color:'#c5d8d1',lineHeight:21,marginTop:10}}>{verification==='complete'?'Vous pouvez explorer les espaces. Votre identité n’a pas été vérifiée.':'Aucun capteur n’est activé et aucune donnée biométrique n’est collectée. Cette étape montre seulement le futur parcours.'}</Typography>
+    </Panel>
+    {verification==='idle'&&<Button icon="fingerprint" onPress={()=>setVerification('scanning')}>Lancer la simulation</Button>}
+    {verification==='scanning'&&<Button disabled>Simulation en cours…</Button>}
+    {verification==='complete'&&<Button onPress={()=>setVerification('unlocked')}>Accéder aux espaces</Button>}
+    <Typography style={{color:c.muted,fontSize:12,lineHeight:18,marginTop:18}}>L’API Halisi n’est pas encore connectée. En mode connecté, le compte Agent exige toujours une connexion distincte.</Typography>
+  </ScrollView>
+  return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:22,paddingBottom:50}}><Eyebrow>SAFICITY / OPÉRATIONS</Eyebrow><Panel style={{backgroundColor:c.sage,marginTop:12,marginBottom:8}}><Eyebrow>PARCOURS SIMULÉ TERMINÉ</Eyebrow><Typography style={{color:c.muted,fontSize:12,marginTop:5}}>Étape biométrique simulée · aucune identité vérifiée.</Typography></Panel><View style={{flexDirection:'row',marginTop:11,marginBottom:15}}><Chip selected={role==='agent'} onPress={()=>setRole('agent')}>Coordination</Chip><Chip selected={role==='agency'} onPress={()=>setRole('agency')}>Collecte</Chip></View><Eyebrow>{role==='agent'?'ESPACE AGENT':'ESPACE AGENCE'}</Eyebrow><Title>{role==='agent'?'Faire avancer chaque dossier.':'Les missions de collecte.'}</Title><Typography style={{color:c.muted,lineHeight:21}}>{role==='agent'?'Vérifie, attribue et contrôle le résultat.':'Reçois la mission, collecte et transmets la preuve.'}</Typography>
     {mode==='demo'?(role==='agent'?<AgentDesk reports={reports} update={update}/>:<AgencyDesk reports={reports} update={update}/>):role==='agent'?<LiveAgentDesk/>:<Panel><Eyebrow>ACCÈS EN ATTENTE</Eyebrow><Typography style={{fontSize:22,fontWeight:'900',marginTop:9}}>Missions non connectées.</Typography><Typography style={{color:c.muted,lineHeight:20,marginTop:8}}>L’API SafiCity ne fournit pas encore de comptes Agence ni de missions attribuées. Aucune donnée réelle n’est affichée ici.</Typography></Panel>}
   </ScrollView>
 }
